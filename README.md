@@ -8,6 +8,8 @@
 
 [同机位升级前后对照](docs/verification/before-after.jpg) · [暮色控制室 4K 原图](docs/verification/control-room-4k.png) · [农场路线立体声录音](docs/verification/field-soundscape.wav)
 
+[本轮远景同机位对照](docs/verification/valley-before-after.jpg) · [雨后栈道与山谷 4K 原图](docs/verification/valley-boardwalk-4k.png)
+
 ## 本地运行
 
 使用 Node.js 22 或更新版本。在仓库根目录运行以下命令，然后打开终端给出的地址。
@@ -39,7 +41,7 @@ Three.js / WebGL 2 渲染地平线、作物、水面与建筑。植被、湿木�
 
 灌溉、水质、鱼塘声像教学片段及资源代价使用模拟数据。鱼眼工作台使用 Ce Yan 的 MFED v2 三个采后样本，叠图由原作者的 FishFreshNetV1 权重离线计算。每张原图的来源、类别、校验值和可视化方法见[研究素材记录](public/research/provenance.json)。[原始数据集](https://data.mendeley.com/datasets/67nmx3mhwh/2) · [FishFreshNetV1](https://github.com/yance7/FishFreshNetV1)
 
-清晨的实拍天空使用 Greg Zaal 的 CC0 全景 Spruit Sunrise。四个说明页的农场照片直接取自当前三维场景。[天空和取景来源](public/field-guide/sources.json) · [其他模型与材质来源](docs/hd-assets.md)
+清晨天空取自 Greg Zaal 的 CC0 全景 Spruit Sunrise。农场远山取自 Andreas Mischok 的 CC0 实拍全景 Alps Field，山口在游戏中有固定方位。中景田块和八种树冠随玩家移动产生视差，雨雾会遮住远坡，暮色会压低林冠与山谷的亮度。四个说明页的农场照片直接取自当前三维场景。[天空、山谷与取景来源](public/field-guide/sources.json) · [其他模型与材质来源](docs/hd-assets.md)
 
 ## 开发与验证
 

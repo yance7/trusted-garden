@@ -101,7 +101,7 @@ async function boot(){
     },'image/png');
   }
   ui=new UI(state,controls,snapshot,()=>environment.renderScale,{
-    enter:()=>{void sound.unlock();world.delivery.prioritize(ui.currentLocation());void world.delivery.start();},
+    enter:()=>{void sound.unlock();environment.enter(state.quality);world.delivery.prioritize(ui.currentLocation());void world.delivery.start();},
     station:id=>stationConsole.open(id),
     mute:()=>{sound.setMuted(!sound.preferences.muted);void sound.unlock();mirrorSound();}
   });
@@ -186,6 +186,6 @@ async function boot(){
     if(snapshotPending){snapshotPending=false;saveRenderedFrame();}
   });
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();world.delivery.dispose();renderer.setAnimationLoop(null);sound.dispose();loadFailure(t('Graphics interrupted','图形环境已中断'));});
-  window.addEventListener('pagehide',e=>{if(!e.persisted){renderer.setAnimationLoop(null);unsubscribe();stationConsole.dispose();sound.dispose();controls.dispose();character.dispose();world.dispose();}},{once:true});
+  window.addEventListener('pagehide',e=>{if(!e.persisted){renderer.setAnimationLoop(null);unsubscribe();stationConsole.dispose();sound.dispose();controls.dispose();character.dispose();environment.dispose();world.dispose();}},{once:true});
 }
 void boot().catch(error=>{console.error(error);loadFailure(t('The farm could not be loaded','未能载入农场'),error);});

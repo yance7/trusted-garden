@@ -7,21 +7,38 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import type { AppState } from './state';
 import { renderPixelRatio } from './render-budget';
 import { outdoorRadiance, ruralHorizon } from './rural-horizon';
+import { canopyLayer } from './windbreak';
+import { ValleyBackdrop } from './valley-backdrop';
 import { fieldRandom } from './field-geometry';
 import { waterReflectionLayer } from './field-water';
 import { lampAt } from './ripple';
+
+class FarmAmbientOcclusion extends GTAOPass {
+  override render(...args: Parameters<GTAOPass['render']>) {
+    // The generic normals pass treats every cutout leaf portrait as a solid rectangle.
+    // These distant crowns carry baked branch occlusion and stay in the beauty and reflection passes.
+    const mask = this.camera.layers.mask;
+    this.camera.layers.disable(canopyLayer);
+    try { super.render(...args); } finally { this.camera.layers.mask = mask; }
+  }
+}
+
 export class Environment {
   renderer: T.WebGLRenderer; scene: T.Scene; camera: T.PerspectiveCamera;
   sun = new T.DirectionalLight(0xfff3db, 3.5); hemi = new T.HemisphereLight(0xc6dcf6, 0x696d4b, 1.6); sky = new Sky();
   composer: EffectComposer; ao: GTAOPass; pmrem: T.PMREMGenerator; env: T.WebGLRenderTarget; rain: T.LineSegments;
   private rainTime = {value: 0}; private rainWind = {value: .22}; private envKey = '';
   private sunrise: T.Texture | null = null;
+  private valley: ValleyBackdrop;
+  private countryside: ReturnType<typeof ruralHorizon>;
+  private entered = false;
   quality = ''; signature = ''; width = 0; height = 0; dynamicScale = 1; autoLite = false;
   sunDir = new T.Vector3(.4, .8, .3); shadowFocus: T.Vector3 | null = null;
   // Authored site footprint plus the tallest caster, used to re-fit the shadow box each time the sun moves.
   static readonly site = { x: 22.5, z: 17.5, h: 5 }; shadowFit = { left: -24, right: 24, top: 19, bottom: -19 };
   constructor(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera) {
     this.renderer = renderer; this.scene = scene; this.camera = camera;
+    camera.layers.enable(canopyLayer);
     scene.add(this.sun, this.sun.target, this.hemi); this.sun.castShadow = true;
     // Frustum fitted to the 38x31 m site: shadow texels stay near 1 cm, which is what
     // stops the large flat equipment panels from self-shadowing into speckle.
@@ -54,6 +71,7 @@ export class Environment {
       }
       gl_FragColor=vec4(texColor,1.);
     `);
+    this.valley = new ValleyBackdrop(this.sky.material, renderer.capabilities.maxTextureSize);
     new T.TextureLoader().load(new URL('field-guide/sky-sunrise.webp',document.baseURI).href,texture=>{
       texture.colorSpace=T.SRGBColorSpace;texture.wrapS=T.RepeatWrapping;texture.mapping=T.EquirectangularReflectionMapping;
       this.sunrise=texture;sky.fieldPanorama.value=texture;this.signature='';
@@ -62,11 +80,11 @@ export class Environment {
     this.pmrem = new T.PMREMGenerator(renderer);
     const probe=outdoorRadiance(this.sunDir,.23,0);
     this.env=this.pmrem.fromEquirectangular(probe);probe.dispose();scene.environment=this.env.texture;scene.environmentIntensity=.80;
-    scene.add(ruralHorizon()); scene.fog = new T.FogExp2(0xbdcbd0, .0057);
+    this.countryside=ruralHorizon();scene.add(this.countryside.group);scene.fog = new T.FogExp2(0xbdcbd0, .0057);
     const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType }); target.samples = Math.min(4, renderer.capabilities.maxSamples);
     this.composer = new EffectComposer(renderer, target); this.composer.addPass(new RenderPass(scene, camera));
     // GTAO reuses the beauty buffer, so ambient occlusion costs one extra geometry pass instead of two.
-    this.ao = new GTAOPass(scene, camera, 1, 1); this.ao.output = GTAOPass.OUTPUT.Default;
+    this.ao = new FarmAmbientOcclusion(scene, camera, 1, 1); this.ao.output = GTAOPass.OUTPUT.Default;
     this.ao.updateGtaoMaterial({ radius: .3, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 6, distanceFallOff: 1, screenSpaceRadius: false });
     this.ao.blendIntensity = .55; this.composer.addPass(this.ao);
     this.composer.addPass(new OutputPass());
@@ -91,8 +109,11 @@ export class Environment {
     this.rain=new T.LineSegments(geometry,rainMaterial);this.rain.frustumCulled=false;this.rain.visible=false;scene.add(this.rain);
   }
   get renderScale() { return this.dynamicScale; }
+  enter(quality: AppState['quality']) { this.entered = true; this.valley.upgrade(quality); }
+  dispose() { this.valley.dispose(); }
   setQuality(state: AppState) {
     if (this.quality === state.quality) return;
+    if (this.entered) this.valley.upgrade(state.quality);
     this.quality = state.quality; if (state.quality !== 'auto') this.dynamicScale = 1;
     this.autoLite = state.quality === 'auto' && this.dynamicScale <= .68;
     this.applyQuality();
@@ -187,7 +208,13 @@ export class Environment {
       this.hemi.intensity=(1.06+cloud*.21)*(1.-dusk*.54)*(state.weather==='storm'?.66:1);
       const fog=this.scene.fog as T.FogExp2;
       fog.color.setHex(0xc4d3d7).lerp(new T.Color(0x98a8aa),cloud).lerp(new T.Color(0xbd9889),dusk*.55*(1.-cloud)).lerp(new T.Color(0xd6d2b9),photograph*.71);
+      // Distant vegetation converges to the same air seen against the valley.
+      // Daytime fog colour at sunset makes the far side of the field appear self-lit.
+      fog.color.lerp(new T.Color(0x566374),dusk*(.83-.17*cloud));
       fog.density=state.weather==='fog'?.034:state.weather==='storm'?.019:state.weather==='rain'?.0125:.0057;
+      if(cloud<.78)fog.density*=1.-dusk*.28;
+      this.valley.setWeather(state.weather, dusk, cloud, fog.color);
+      this.countryside.setLight(sun,cloud,dusk);
       this.scene.environmentIntensity=(.87+cloud*.12)*(1.-dusk*.52);
       const usePhotoProbe=!!this.sunrise&&photograph>.64;
       const envKey = usePhotoProbe?'photographic morning':(cloud>.78?'overcast':cloud>.42?'broken':'open') + (dusk>.62?'twilight':elevation<.42?'low':'day') + (state.time>.5?'pm':'am');

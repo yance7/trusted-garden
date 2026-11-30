@@ -9,5 +9,21 @@
     "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/spruit_sunrise_4k.hdr",
     "sourceSHA256": "b5654f184ffa7f6e4f08d6ac5c59b46556f384dfdc2c9e8f3b982c8f4aff5b46",
     "edits": "Retained the full 4096 × 2048 panorama. Filmic tone mapping, reduced detail below the horizon, sRGB WebP."
+  },
+  "valley": {
+    "files": ["valley-preview.webp", "valley-ridgeline.webp"],
+    "title": "Alps Field",
+    "author": "Andreas Mischok",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/alps_field",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/alps_field.jpg",
+    "sourceSHA256": "bb653d6abf959bd0248853f59a146c9719c039307f8379f7a41ae428ac33b80c",
+    "edits": "Extracted the surveyed 360-degree skyline from the 8192 × 4096 photograph and retained the wooded slopes, valley and passes. The sky is transparent. Elevation, haze and daylight are composed in the game. Rebuild with tools/assets/prepare-valley.py."
+  },
+  "windbreak": {
+    "file": "windbreak-canopies.webp",
+    "author": "Trusted Garden",
+    "source": "tools/assets/bake-windbreak.py",
+    "description": "Eight deterministic tree portraits baked from branching wood and three-dimensional leaf clusters."
   }
 }

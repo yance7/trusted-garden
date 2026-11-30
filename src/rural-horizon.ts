@@ -1,102 +1,14 @@
 import * as T from 'three';
-import { fieldRandom } from './field-geometry';
 import { waterReflectionLayer } from './field-water';
+import { windbreak } from './windbreak';
 
 const smooth=(a:number,b:number,x:number)=>T.MathUtils.smoothstep(x,a,b);
 
 function terrainHeight(x:number,z:number) {
   const r=Math.hypot(x,z),foot=Math.max(Math.abs(x)-19,Math.abs(z)-15.5);
-  const hills = .52+.21*Math.sin(x*.040+z*.013)+.15*Math.sin(z*.066-x*.016+1.7)+.10*Math.sin(x*.094+z*.073);
-  const ridge = 4.2 + 8.6 * Math.pow(.5+.5*Math.sin(x*.032-z*.025),1.4) + 13.2*hills;
-  return -.08 + smooth(2,29,foot) * (hills-.46)*2.2 + smooth(45,135,r)*hills*10 + smooth(110,212,r)*ridge;
-}
-
-// The four tree portraits are drawn from a branching skeleton. Small leaf clusters keep their negative spaces at the skyline.
-function shelterbeltAtlas() {
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=384;
-  const ctx=canvas.getContext('2d')!;
-  for(let tree=0;tree<4;tree++){
-    const r=fieldRandom(86745+tree*1929),offset=tree*256;
-    ctx.save();ctx.translate(offset,0);
-    ctx.beginPath();ctx.rect(2,1,252,382);ctx.clip();
-    const tall=tree===2, crownX=tree===0?119:tree===3?135:128, crownY=tall?167:188;
-    const rx=tall?52:tree===1?82:91,ry=tall?135:tree===3?96:117;
-    type Lobe={x:number;y:number;r:number;light:number};
-    const lobes:Lobe[]=[];
-    for(let i=0;i<121;i++){
-      const a=i*2.39996,rad=Math.sqrt((i+.4)/121)*(.85+.14*r());
-      const profile=1+.073*Math.sin(5*a+tree)+.046*Math.cos(9*a+1);
-      const x=crownX+Math.cos(a)*rx*rad*profile+(r()-.5)*9;
-      const y=crownY+Math.sin(a)*ry*rad*profile+(r()-.5)*11;
-      lobes.push({x,y,r:(tall?9:12)+r()*8,light:r()});
-    }
-    const stroke=(x:number,y:number,mx:number,my:number,ex:number,ey:number,width:number,color:string)=>{
-      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
-    };
-    stroke(128,381,124,313,crownX+3,crownY-48,tall?7:11,'#575b4b');
-    stroke(125,380,123,314,crownX+1,crownY-45,tall?2:3,'#79785e');
-    for(let i=0;i<lobes.length;i+=3) {
-      const l=lobes[i],baseY=tree===3?310:287,midX=(128+l.x)*.5,midY=baseY*.55+l.y*.45;
-      stroke(128,baseY,midX,midY+12,l.x,l.y,2.5+r()*2.1,'#5c604f');
-    }
-    const colors=tree===3?['#445b4c','#536a50','#68794e','#81905e']:tree===0?['#384d43','#4a6150','#5c7256','#7e8c66']:['#3c5345','#4e654e','#627754','#7e8c5f'];
-    // Each lobe has an occluded lower half and picked-out leaflets on its sunward shoulder.
-    for(const l of lobes){
-      for(let layer=0;layer<4;layer++){
-        ctx.fillStyle=colors[layer];
-        const count=layer===0?54:layer===1?30:layer===2?18:8;
-        for(let i=0;i<count;i++){
-          const a=r()*Math.PI*2,d=Math.sqrt(r())*l.r*(1.-layer*.11);
-          const x=l.x+Math.cos(a)*d-(layer-1.4)*1.5,y=l.y+Math.sin(a)*d*.85-(layer-1)*2.25;
-          const radius=(layer===0?2.6:1.0)+r()*(layer===0?3.5:2.6);
-          ctx.beginPath();ctx.ellipse(x,y,radius*1.12,radius*.77,a,0,Math.PI*2);ctx.fill();
-        }
-      }
-    }
-    ctx.restore();
-  }
-  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
-  return texture;
-}
-
-function treePortraits() {
-  const atlas=shelterbeltAtlas();
-  const material=new T.MeshBasicMaterial({map:atlas,side:T.DoubleSide,alphaTest:.34,color:0xd4d7c7});
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float treePortrait;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv.x=(treePortrait + vMapUv.x)*.25;');
-  };
-  material.customProgramCacheKey=()=>'windbreak-portraits';
-  const positions:number[]=[],uv:number[]=[],normals:number[]=[],indices:number[]=[];
-  for(let card=0;card<3;card++) {
-    const angle=card*Math.PI/3,x=Math.cos(angle)*.5,z=Math.sin(angle)*.5,k=card*4;
-    positions.push(-x,0,-z,x,0,z,x,1,z,-x,1,-z);uv.push(.012,.003,.988,.003,.988,.996,.012,.996);
-    for(let j=0;j<4;j++)normals.push(0,.84,.54);
-    indices.push(k,k+1,k+2,k,k+2,k+3);
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
-  const r=fieldRandom(2367),placements:{x:number;z:number;size:number;kind:number}[]=[];
-  // Irregular hedgerows follow the edges of the surrounding fields and frame the yard without a perimeter wall.
-  for(let line=0;line<15;line++){
-    const angle=line*2.3999,rad=48+(line%4)*18+r()*7,run=17+r()*23;
-    for(let j=0;j<20;j++){
-      const tangent=(j/19-.5)*run+(r()-.5)*4.5;
-      placements.push({x:Math.cos(angle)*rad-Math.sin(angle)*tangent+(r()-.5)*2.2,
-        z:Math.sin(angle)*rad+Math.cos(angle)*tangent+(r()-.5)*4.8,size:1.9+r()*5.3,kind:(line+j%3)%4});
-    }
-  }
-  for(let j=0;j<470;j++){
-    const a=(j%11)*.5712+(r()-.5)*.35,s=112+r()*62;placements.push({x:Math.cos(a)*s,z:Math.sin(a)*s,size:2.6+r()*4.7,kind:j%4});
-  }
-  const trees=new T.InstancedMesh(g,material,placements.length),t=new T.Object3D(),tints=new T.Color();
-  const portraits=new Float32Array(placements.length);
-  placements.forEach((p,i)=>{
-    t.position.set(p.x,terrainHeight(p.x,p.z)-.11,p.z);t.rotation.y=r()*Math.PI;
-    t.scale.set(p.size*(1.02+r()*.4),p.size,p.size*(1.02+r()*.4));t.updateMatrix();trees.setMatrixAt(i,t.matrix);
-    trees.setColorAt(i,tints.setScalar(.77+r()*.30));portraits[i]=p.kind;
-  });
-  g.setAttribute('treePortrait',new T.InstancedBufferAttribute(portraits,1));
-  trees.name='Orchard shelterbelts and distant wooded ridges';return trees;
+  const hills = .48+.23*Math.sin(x*.034+z*.009)+.16*Math.sin(z*.052-x*.018+1.7)+.08*Math.sin(x*.085+z*.063);
+  const ridge = 2.1+4.3*Math.sin(x*.019-z*.015+.7)+6.9*hills;
+  return -.08 + smooth(2,30,foot)*(hills-.45)*2.2 + smooth(43,146,r)*hills*7.7 + smooth(106,223,r)*ridge;
 }
 
 export function ruralHorizon() {
@@ -114,23 +26,35 @@ export function ruralHorizon() {
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vAcre;vec2 farm=mat2(.956,-.292,.292,.956)*p;
-      farm.y+=1.2*sin(farm.x*.073)+.75*sin(farm.x*.029);
-      vec2 cell=floor(farm/vec2(24.,17.));float use=acreHash(cell)*4.;
-      vec3 pasture=mix(vec3(.113,.169,.067),vec3(.228,.255,.115),acreNoise(p*.17));
-      vec3 crop=use<1.?vec3(.22,.235,.095):use<2.?vec3(.284,.237,.119):use<3.?vec3(.116,.176,.069):vec3(.19,.214,.088);
-      float row=(use<1.5?farm.x:farm.y)*7.7;
-      crop*=.91+.09*cos(row)*(1.-smoothstep(.2,2.,fwidth(row)));
-      crop*=.85+.27*acreNoise(p*.29);
-      float boundary=min(.5-abs(fract(farm.x/24.)-.5),.5-abs(fract(farm.y/17.)-.5));
-      crop=mix(vec3(.090,.131,.065),crop,smoothstep(.005,.035,boundary));
+      farm.y+=2.8*sin(farm.x*.039)+1.65*sin(farm.x*.097+farm.y*.022);
+      float strip=floor(farm.y/24.);
+      farm.x+=31.*acreHash(vec2(strip,4.));
+      vec2 grid=farm/vec2(42.,24.), cell=floor(grid);float use=acreHash(cell)*4.;
+      float soil=acreNoise(p*.17)*.43+acreNoise(p*.033)*.57;
+      vec3 pasture=mix(vec3(.077,.108,.043),vec3(.193,.212,.092),soil);
+      vec3 crop=use<1.?vec3(.159,.174,.071):use<2.?vec3(.208,.171,.087):use<3.?vec3(.106,.152,.066):vec3(.169,.184,.084);
+      float row=(use<1.5?farm.x:farm.y)*6.3+soil*3.1;
+      crop*=.95+.05*cos(row)*(1.-smoothstep(.35,2.7,fwidth(row)));
+      crop*=.72+.38*soil+.15*acreNoise(p*.67);
+      vec2 edge=(.5-abs(fract(grid)-.5))*vec2(42.,24.);
+      float boundary=min(edge.x,edge.y);
+      vec3 bank=mix(vec3(.073,.101,.048),vec3(.164,.158,.091),soil);
+      crop=mix(bank,crop,smoothstep(.19,.94,boundary+soil*.31));
+      float lane=abs(farm.y-36.-5.7*sin((farm.x-31.*acreHash(vec2(strip,4.)))*.031));
+      crop=mix(crop,vec3(.214,.186,.127)*(.76+.41*soil),1.-smoothstep(.36,1.04,lane));
       float yard=max(abs(p.x)-19.,abs(p.y)-15.5);
       diffuseColor.rgb=mix(pasture,crop,smoothstep(4.,22.,yard));
       float track=1.-smoothstep(.20,.88,abs(yard-1.));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.206,.156)*(.80+.36*acreNoise(p*10.)),track*.77);
     `);
-  };material.customProgramCacheKey=()=>'rolling-surrounding-fields';
-  const land=new T.Mesh(geometry,material);land.name='Rolling farmland and graded service verge';land.receiveShadow=true;group.add(land,treePortraits());
-  group.traverse(o=>o.layers.enable(waterReflectionLayer));return group;
+  };material.customProgramCacheKey=()=>'valley-field-margins';
+  const land=new T.Mesh(geometry,material);land.name='Rolling farmland and graded service verge';land.receiveShadow=true;
+  const light={value:new T.Vector4(-.6,.3,-.5,.85)};
+  group.add(land,...windbreak(terrainHeight,light));
+  group.traverse(o=>o.layers.enable(waterReflectionLayer));
+  return {group, setLight(sun:T.Vector3, cloud:number, dusk:number) {
+    light.value.set(sun.x,sun.y,sun.z,(1.-dusk*.89)*(1.-cloud*.22));
+  }};
 }
 
 /** Outdoor radiance for roughness-filtered reflections, with sky, cloud banks, earth and a broken tree line. */
