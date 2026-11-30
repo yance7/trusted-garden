@@ -7,6 +7,13 @@ import { upgradeGeometry, familyFor, extraGeometry, grassGeometry, finish, cornS
 const out = 'public/assets'; mkdirSync(out, { recursive: true });
 const source = readSource('v0.8/trusted-garden-v0.8-model.glb');
 const batches = new Map(), inventory = [], collisions = [];
+function addCollision(object) {
+  const b=object.bounds;
+  if (b.lo[1]<.70 && b.hi[1]>.85 && !['ground','plant','shrub','water'].includes(object.category) &&
+      !/crown|foliage|roof|canopy|overhead/i.test(object.name) && b.size[0]<12 && b.size[2]<12) {
+    collisions.push({min:b.lo,max:b.hi,name:object.name});
+  }
+}
 const cornPlants = new Map(), fishBodies = new Map();
 for (const object of source.objects) {
   if (/corn_stems/i.test(object.name)) cornPlants.set(object.region, cornStemPlants(object));
@@ -25,16 +32,13 @@ for (const [index, object] of source.objects.entries()) {
   const color = base.map((v, i) => i < 3 ? Math.min(1, v * lift) : v);
   const kind = /^aeration_bubble_/i.test(object.name) ? 'bubble' : /glass/.test(object.material.name.toLowerCase()) ? 'glass' : /^(?:deep water|water|water surface|pond water)$/.test(object.material.name.toLowerCase()) && !/fish/.test(object.name.toLowerCase()) ? 'water' : 'solid';
   if (!result.geometry) {
+    if(object.name==='Pond_Feeder_Post')addCollision(object);
     inventory.push({ id: object.id, name: object.name, region: object.region, layer: object.layer, category: object.category, family, inputTriangles: object.indices.length / 3, outputTriangles: 0, method: result.method, bounds: object.bounds });
     continue;
   }
   add(result.geometry, { materialKey: `source-${object.materialIndex}`, color, family, kind, cutout: result.method === 'curved-leaf-canopy' || result.method === 'curved-leaf-rebuild', region: object.region, layer: object.layer, category: object.category, roughness: mat.roughnessFactor, metallic: mat.metallicFactor, doubleSided: object.material.doubleSided || ['plant', 'tree', 'shrub', 'ground'].includes(object.category) });
   inventory.push({ id: object.id, name: object.name, region: object.region, layer: object.layer, category: object.category, family, inputTriangles: object.indices.length / 3, outputTriangles: result.geometry.getAttribute('position').count / 3, method: result.method, bounds: object.bounds });
-  const b = object.bounds;
-  if (b.lo[1] < .70 && b.hi[1] > .85 && !['ground', 'plant', 'shrub', 'water'].includes(object.category) && !/crown|foliage|roof|canopy|overhead/i.test(object.name)) {
-    // Large merged plant/field structures cannot act as one farm-sized collision box.
-    if (b.size[0] < 12 && b.size[2] < 12) collisions.push({ min: b.lo, max: b.hi, name: object.name });
-  }
+  addCollision(object);
 }
 const cornColors = { stem: [.46, .58, .30], leaf: [.38, .56, .25], ear: [.78, .72, .40], husk: [.42, .56, .26], silk: [.82, .68, .42], tassel: [.74, .62, .34] };
 let generatedCorn = 0;

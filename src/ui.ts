@@ -22,6 +22,7 @@ export class UI {
   entered = false;
   guideOpen = false;
   activeStation?: StationId;
+  private activePhoto?:string;
   private entryParams = new URLSearchParams(location.search);
   private entry = sceneSelection(this.entryParams);
   private tourIndex = 0;
@@ -113,9 +114,9 @@ export class UI {
     else if(this.entered)byId('gl').focus();
     this.sync(false);
   }
-  focus(view:string){
+  focus(view:string,photo?:string){
     if(!views[view])return;
-    this.activeStation=undefined;this.controls.focus(view);this.refreshStory();this.renderReference();this.sync();
+    this.activePhoto=photo;this.activeStation=undefined;this.controls.focus(view);this.refreshStory();this.renderReference();this.sync();
   }
   private mode(value:AppState['mode']){
     this.state.mode=value;
@@ -179,7 +180,10 @@ export class UI {
   sync(writeUrl=true){
     const s=this.state;
     updatePageLinks(s.view,s.scenario,this.activeStation);byId<HTMLAnchorElement>('drawerNotes').href=documentHref('notes',s.view,s.scenario,this.activeStation);
-    if(this.entered&&writeUrl){const url=new URL(location.href);url.searchParams.set('view',s.view);url.searchParams.set('scenario',s.scenario);if(this.activeStation)url.searchParams.set('station',this.activeStation);else url.searchParams.delete('station');if(url.href!==location.href)history.replaceState(history.state,'',url);}
+    if(this.entered&&writeUrl){const url=new URL(location.href);url.searchParams.set('view',s.view);url.searchParams.set('scenario',s.scenario);if(this.activeStation)url.searchParams.set('station',this.activeStation);else url.searchParams.delete('station');
+      if(this.activeStation||s.walkMode)this.activePhoto=undefined;
+      if(this.activePhoto)url.searchParams.set('photo',this.activePhoto);else url.searchParams.delete('photo');
+      if(url.href!==location.href)history.replaceState(history.state,'',url);}
     const drawerOpen=byId('drawer').classList.contains('open');byId('dataBtn').setAttribute('aria-expanded',String(drawerOpen));
     for(const [id,pressed]of Object.entries({tourBtn:s.tour,v8Walk:s.walkMode,v8First:s.person==='first',v8Third:s.person==='third',v7Sundial:s.sundial,v7Cinema:s.cinematic,v7Photo:s.photo,labelSwitch:s.labels,dataOverlay:s.overlay}))byId(id).setAttribute('aria-pressed',String(pressed));
     for(const [key,value] of Object.entries({mode:s.mode,view:s.view,w:s.weather,s:s.scenario})){

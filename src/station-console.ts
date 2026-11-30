@@ -9,6 +9,7 @@ interface ConsoleOptions {
   onFocus?: (station: Station) => void;
   onOpenInPlace?: (station: Station) => void;
   onClose?: () => void;
+  onWatchFeed?: (replay:boolean) => void;
   getSound?: () => { muted:boolean; volume:number };
 }
 type Position = { x: number; z: number };
@@ -155,7 +156,13 @@ export function mountStationConsole(options: ConsoleOptions = {}) {
     if ('close' in d) { close(); return; }
     if ('language' in d) { setLocale(getLocale() === 'en' ? 'zh' : 'en'); return; }
     if (d.go) { open(d.go as StationId); return; }
-    if (d.record) { recordResearch(d.record as EventType, sample); status.textContent = t('Saved to your inspection record.','已保存至巡检记录。'); return; }
+    if ('watchFeed' in d) { close();options.onWatchFeed?.(true);return; }
+    if (d.record) {
+      const event=recordResearch(d.record as EventType, sample);
+      status.textContent = t('Saved to your inspection record.','已保存至巡检记录。');
+      if(event?.type==='feed-pulse'){close();options.onWatchFeed?.(false);}
+      return;
+    }
     if ('play' in d) { playCue(); return; }
     if (d.plot) plot = d.plot as Plot;
     else if (d.clip !== undefined) clip = Number(d.clip);

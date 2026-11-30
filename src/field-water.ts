@@ -2,6 +2,7 @@ import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { FieldClimate } from './field-climate';
 import { pond, rippleFor, type FarmWaterControls, type FishPose } from './ripple';
+import { feedImpact } from './feeding';
 
 export const waterReflectionLayer = 11;
 type Basin = 'pond' | 'rice' | 'aqua';
@@ -14,6 +15,8 @@ uniform float uWaterPump;
 uniform vec4 uBounds;
 uniform vec3 uFishA;
 uniform vec3 uFishB;
+uniform vec3 uFeedA;
+uniform vec3 uFeedB;
 float waterEdge(vec2 p) {
   vec2 q = abs(p - uBounds.xy);
   #ifdef FIELD_POND
@@ -42,6 +45,11 @@ vec2 droplet(vec2 cellUV, float t) {
   float rad = length(d), offset = rad - age * .34;
   return d / max(rad,.04) * (cos(offset * 71.) * exp(-offset * offset * 340.) * (1. - age) * .075);
 }
+vec2 pelletRing(vec2 p, vec3 hit) {
+  if(hit.z<0.)return vec2(0.);
+  vec2 d=p-hit.xy;float r=length(d),offset=r-.48*hit.z;
+  return d/max(.018,r)*cos(offset*66.)*exp(-offset*offset*340.)*(1.-hit.z/1.1)*.089;
+}
 float surfaceHeight(vec2 p) {
   float t = uGardenTime;
   float v = sin(dot(p,vec2(3.1,1.65))-t*1.55) * .010 + sin(dot(p,vec2(-1.35,4.6))-t*1.17) * .005;
@@ -56,6 +64,7 @@ vec2 waterSlope(vec2 p) {
   slope *= (.58 + uGardenWind) * WATER_SWELL;
   #ifdef FIELD_POND
     slope += fishRing(p,uFishA,.13) + fishRing(p,uFishB,.63);
+    slope += pelletRing(p,uFeedA) + pelletRing(p,uFeedB);
     vec2 outlet = p - (uBounds.xy + vec2(.76,.47));
     float r = length(outlet);
     slope += (outlet/max(.018,r)) * cos(r*31.-t*10.) * exp(-r*2.05) * uWaterPump * .17;
@@ -99,6 +108,7 @@ export function makeWater(basin: Basin, x: number, z: number, width: number, dep
   const uniforms = {
     ...climate.uniforms, uBounds: {value: new T.Vector4(x,z,width,depth)}, uRainRate: {value:0}, uWaterPump: {value:0},
     uFishA: {value: new T.Vector3()}, uFishB: {value: new T.Vector3()}, uRippleOffset: {value: new T.Vector2()},
+    uFeedA:{value:new T.Vector3(0,0,-1)},uFeedB:{value:new T.Vector3(0,0,-1)},
     uWaterMirror: {value: null as T.Texture | null}, uMirrorProject: {value:new T.Matrix4()}, uMirrorAmount: {value:0},
   };
   const defines = '#define FIELD_' + basin.toUpperCase() + '\n#define WATER_SWELL ' + (basin === 'pond' ? '1.0' : basin === 'rice' ? '.37' : '.15') + '\n';
@@ -176,11 +186,12 @@ export function makeWater(basin: Basin, x: number, z: number, width: number, dep
   }
   return {
     mesh, offset: uniforms.uRippleOffset.value,
-    update(time: number, weather: string, sunTime: number, controls: FarmWaterControls, a: FishPose, b: FishPose, lite: boolean) {
+    update(time: number, weather: string, sunTime: number, controls: FarmWaterControls, a: FishPose, b: FishPose, lite: boolean, feedAge = -1) {
       uniforms.uRippleOffset.value.set(ripple.phase[0] + index * .16 + time * ripple.speed[0], ripple.phase[1] + index * .12 + time * ripple.speed[1]);
       uniforms.uRainRate.value = weather === 'storm' ? 1.5 : weather === 'rain' ? .95 : 0;
       uniforms.uWaterPump.value = basin === 'pond' ? Number(controls.aerating) : basin === 'rice' ? Number(controls.irrigating) : Number(controls.circulating);
       uniforms.uFishA.value.set(a.x,a.z,a.wake); uniforms.uFishB.value.set(b.x,b.z,b.wake);
+      if(basin==='pond'){feedImpact(feedAge,0,uniforms.uFeedA.value);feedImpact(feedAge,3,uniforms.uFeedB.value);}
       useMirror = !lite; interval = basin === 'pond' ? .14 : .28;
       if (!useMirror) uniforms.uMirrorAmount.value = 0;
       const light = weather + Math.round(sunTime * 32);

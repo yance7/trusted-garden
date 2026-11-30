@@ -149,6 +149,21 @@ function original(o) {
 }
 export function upgradeGeometry(o, seed) {
   const n = o.name.toLowerCase();
+  // Keep the surveyed ID and bounds in inventory. The assembled service layer uses
+  // the same endpoints and places covers at the local walking surface.
+  if (/^(network_(conduit_\d+|junction_(led_)?\d+|control_floorchannel|control_cabletray|aqua_servicetray|pond_rov_tether)|v06_controlcable(tray|drop_.+))$/.test(n))
+    return { geometry: null, method: 'superseded-by-sealed-service-routes' };
+  if (/^irrigation_(main_\d+|branch_\d+|from_cistern|to_manifold)$/.test(n))
+    return { geometry: null, method: 'superseded-by-buried-water-main-and-risers' };
+  if (/^waterloop_(pond_to_aqua|aqua_header|return2?)$/.test(n))
+    return { geometry: null, method: 'superseded-by-supported-supply-and-return' };
+  if (/^pond_feeder_(post|hopper|cap)$/.test(n))
+    return { geometry: null, method: 'superseded-by-metered-pond-dispenser' };
+  if (n === 'pond_buoy') return { geometry: null, method: 'superseded-by-water-monitoring-float' };
+  if (/^irrigation_[abc]_\d+$/.test(n)) {
+    const drip = original(o); drip.translate(0, .45 - o.bounds.center[1], 0);
+    return { geometry: drip, method: 'soil-contact-drip-lateral' };
+  }
   if (/corn_(leaves|ears|husks|tassels|stems)/.test(n)) return { geometry: null, method: 'superseded-by-generated-corn' };
   if (n === 'pond_water') return { geometry: null, method: 'superseded-by-generated-water-surface' };
   if (/^fish_\d+_tail$/.test(n)) return { geometry: null, method: 'superseded-by-caudal-fin' };

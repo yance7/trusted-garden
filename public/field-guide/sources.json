@@ -1,5 +1,5 @@
 {
-  "photographs": "The farm plates are in-engine renders of this project. Regenerate with tools/capture-exploration.mjs --guide-images.",
+  "photographs": "The farm plates are in-engine renders of this project. Regenerate with tools/capture-exploration.mjs --guide-images. The service covers and feeder use in-game exports from tools/verify-feeding.mjs --4k --guide-images.",
   "sky": {
     "file": "sky-sunrise.webp",
     "title": "Spruit Sunrise",

@@ -4,7 +4,7 @@ export type Plot = 'A' | 'B' | 'C';
 export type Sample = 'high' | 'fresh' | 'low';
 export type Decision = 'irrigate' | 'hold-water' | 'aerate' | 'hold-air' | 'circulate' | 'hold-flow' | 'file-eye' | 'hold-eye';
 export type Observation = 'plot-A' | 'plot-B' | 'plot-C' | 'soil-profile' | 'pond-quiet' | 'pond-burst' | 'pond-glare' | 'loop-tank' | 'loop-filter' | 'loop-beds' | 'loop-return' | 'eye-high' | 'eye-fresh' | 'eye-low';
-export type EventType = Decision | Observation | 'signoff';
+export type EventType = Decision | Observation | 'feed-pulse' | 'signoff';
 export interface ResearchEvent { id: string; at: string; type: EventType; station: StationId; sample?: Sample; fromSecondReview?: true }
 export interface ResearchSession { version: 1; run: number; events: ResearchEvent[] }
 export const researchKey = 'trusted-garden:research:v1';
@@ -45,6 +45,7 @@ const descriptions: Record<EventType, [StationId, string, string]> = {
   'pond-quiet': ['pond', 'Paired the quiet surface with its sound', '对照平静水面与水声'],
   'pond-burst': ['pond', 'Compared the cluster of rises and splashes', '对照聚集浮头与水花脉冲'],
   'pond-glare': ['pond', 'Marked the camera glare and audible splashes', '标记画面反光与可听水花'],
+  'feed-pulse': ['pond','Dispensed one simulated 12 g test portion','投放一份 12 克模拟试料'],
   'loop-tank': ['aquaponics', 'Traced outflow from the fish tank', '追踪养鱼池出水'],
   'loop-filter': ['aquaponics', 'Traced water through the biofilter', '追踪生物滤池水路'],
   'loop-beds': ['aquaponics', 'Traced water through the grow bed', '追踪种植床水路'],
@@ -95,6 +96,7 @@ export function decisionReady(session: ResearchSession, station: StationId, samp
 }
 export function canRecord(session: ResearchSession, type: EventType, sample?: Sample) {
   if (observed(session, 'signoff')) return false;
+  if(type==='feed-pulse')return observed(session,'aerate')&&!observed(session,'feed-pulse');
   const station = descriptions[type][0];
   if (decisions[station]?.includes(type)) {
     if (!decisionReady(session, station, sample)) return false;
@@ -120,6 +122,7 @@ export function eventText(event: ResearchEvent, locale: Language) {
 export function eventComparison(event: ResearchEvent, locale: Language): { label: string; before: string; after: string } | null {
   const zh = locale === 'zh';
   switch (event.type) {
+    case 'feed-pulse': return {label:zh?'本轮累计试料':'Trial feed dispensed',before:'0 g',after:'12 g'};
     case 'irrigate': case 'hold-water': return { label: zh ? 'C 区 10 厘米体积含水率' : 'Plot C water content at 10 cm', before: '18.2%', after: event.type === 'irrigate' ? '24.2%' : '18.2%' };
     case 'aerate': case 'hold-air': return { label: zh ? '溶解氧' : 'Dissolved oxygen', before: '4.1 mg/L', after: event.type === 'aerate' ? '5.4 mg/L' : '4.1 mg/L' };
     case 'circulate': case 'hold-flow': return { label: zh ? '回水流量' : 'Return flow', before: '1.8 L/min', after: event.type === 'circulate' ? '3.2 L/min' : '1.8 L/min' };
@@ -148,7 +151,8 @@ function readStorage(): ResearchSession | undefined {
 }
 function notify() { for (const listener of listeners) listener(getSession()); }
 function precedence(event: ResearchEvent) {
-  if (event.type === 'signoff') return 3;
+  if (event.type === 'signoff') return 4;
+  if (event.type === 'feed-pulse') return 3;
   if (event.type.startsWith('hold-')) return 1;
   return decisions[event.station]?.includes(event.type) ? 2 : 0;
 }

@@ -41,6 +41,10 @@ jobs:
             script: verify-stations
             query: ''
             args: '--workflow-only'
+          - check: Pond feeder and oxygen interlock
+            script: verify-feeding
+            query: ''
+            args: '--behavior-only'
           - check: Touch controls
             script: verify-mobile
             query: '?quality=performance&textureBudgetMB=8'

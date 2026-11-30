@@ -81,7 +81,7 @@ function draw(panel: Panel, session: ResearchSession, state: AppState, locale: L
         const h=2+amp*(12+14*Math.abs(Math.sin(i*2.2)));
         rect(35+i*4.72,250-h,3,2*h,p.highlight);
       }
-      footer(ops.aerating ? t('Standby pump + aeration boost','低速循环 + 模拟增氧') : stageDecision(session,'pond') ? t('Standby pump · boost deferred','低速循环 · 暂缓增氧') : t('Standby pump · boost under review','雨后低速循环 · 增氧待审核'));break;
+      footer(observed(session,'feed-pulse') ? t('FD–01 · 12 g trial logged','FD–01 · 已投放 12 克模拟试料') : ops.aerating ? t('Aeration on · feeder ready','模拟增氧开启 · 投喂机就绪') : stageDecision(session,'pond') ? t('Aeration deferred · feeder held','暂缓增氧 · 投喂暂停') : t('Standby pump · feeder held','雨后低速循环 · 低氧暂停投喂'));break;
     }
     case 'aquaponics': {
       heading(t('Recirculation · greenhouse PLC','温室控制柜 · 循环水路'));

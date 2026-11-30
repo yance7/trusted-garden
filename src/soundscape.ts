@@ -1,6 +1,7 @@
 import { Quaternion, Vector3, type Camera } from 'three';
 import { localized } from './locale.ts';
 import type { FootContact, Point3, Surface } from './physics.ts';
+import { feeder } from './feeding.ts';
 
 export interface SoundPreferences { volume: number; muted: boolean; captions: boolean }
 export interface FieldOperation { aerating: boolean; irrigating: boolean; circulating: boolean }
@@ -147,7 +148,7 @@ export class Soundscape {
   private prefs = readPreferences(); private entered = false; private disposed = false;
   private context?: AudioContext; private master?: GainNode; private limiter?: DynamicsCompressorNode;
   private channels = new Map<Bed, Channel>(); private steps = new Map<Surface, AudioBuffer[]>();
-  private fish?: AudioBuffer; private nextFish = 0; private take = 0;
+  private fish?: AudioBuffer; private auger?:AudioBuffer; private nextFish = 0; private take = 0;
   private pos = new Vector3(); private direction = new Vector3(); private up = new Vector3(); private rotation = new Quaternion();
   private room: Room = 'outside'; private dominant: Emitter | 'wind' = 'wind';
   private captionRegion = ''; private lastCaption = new Map<string, number>(); private onCaption?: (text: string) => void;
@@ -231,6 +232,24 @@ export class Soundscape {
     const now = performance.now() / 1000;
     if (now - (this.lastCaption.get(key) ?? -Infinity) < interval) return;
     this.lastCaption.set(key, now); this.onCaption?.(localized(en, zh));
+  }
+
+  feedCycle() {
+    this.caption('feed','Feeder motor and pellets striking the water','投喂机转动，颗粒落入水面',1);
+    if(!this.active||!this.context)return;
+    if(!this.auger){
+      const buffer=this.context.createBuffer(1,Math.round(sampleRate*4.8),sampleRate), pcm=buffer.getChannelData(0), random=randomSequence(13082);
+      let grain=0;
+      for(let i=0;i<pcm.length;i++){
+        const t=i/sampleRate, spindle=Math.sin(t*2*Math.PI*76)+.32*Math.sin(t*2*Math.PI*152);
+        const ramp=clamp(t/.22,0,1)*clamp((4.27-t)/.42,0,1);
+        const since=(t-1.11)%.81, crack=t>=1.11&&t<4.75?Math.exp(-since*18)*(.54+.46*Math.cos(since*76)**2):0;
+        grain=.75*grain+.25*(random()*2-1);
+        pcm[i]=ramp*spindle*(.092+.019*Math.sin(t*14)) + grain*crack*.76;
+      }
+      this.auger=buffer;
+    }
+    this.play(this.auger,{x:feeder.x,y:1.65,z:feeder.z},.83,1,2.2);
   }
 
   private play(buffer: AudioBuffer, at: Point3, volume: number, rate: number, near: number) {

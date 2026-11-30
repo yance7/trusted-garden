@@ -158,13 +158,13 @@ export function createWetland(climate: FieldClimate, waterNormal: T.Texture | nu
   let lastUpdate=-1;
   return {
     group,meshes,surfaces,
-    update(time: number, weather: string, daylight: number, controls: FarmWaterControls, lite: boolean, waterOn: boolean) {
+    update(time: number, weather: string, daylight: number, controls: FarmWaterControls, lite: boolean, waterOn: boolean, feedAge = -1) {
       const bubblesOn = waterOn && controls.aerating;
       bubbles.visible=bubblesOn;
       if (waterOn && (time-lastUpdate > (lite ? 1/16 : 1/30) || time < lastUpdate)) {
         lastUpdate=time;
         for (let i=0;i<fish.count;i++) {
-          const p = swimFish(i,time,poses[i]);
+          const p = swimFish(i,time,poses[i],feedAge);
           temp.position.set(p.x,p.y,p.z);temp.rotation.set(0,p.heading,Math.sin(time*1.1+i)*.045);
           temp.scale.setScalar(.82 + (i*7%11)*.042);temp.updateMatrix();fish.setMatrixAt(i,temp.matrix);
         }
@@ -180,7 +180,7 @@ export function createWetland(climate: FieldClimate, waterNormal: T.Texture | nu
           bubbles.instanceMatrix.needsUpdate=true;
         }
       }
-      for (const s of surfaces) s.update(time,weather,daylight,controls,poses[0],poses[6],lite);
+      for (const s of surfaces) s.update(time,weather,daylight,controls,poses[0],poses[6],lite,feedAge);
     },
     dispose() { surfaces.forEach(s=>s.dispose()); }
   };

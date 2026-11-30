@@ -1,3 +1,4 @@
+import { feeder, feedingResponse } from './feeding.ts';
 export interface Ripple { phase: [number, number]; speed: [number, number] }
 /** The pond and the aquaponics tank share one normal map, so each water material needs
  *  its own UV drift; otherwise both surfaces ripple in lockstep. */
@@ -31,7 +32,7 @@ export function lampAt(time: number) {
 
 export interface FishPose { x: number; y: number; z: number; heading: number; wake: number }
 /** The tangent of the orbit gives a continuous heading, including when the clock wraps a lap. */
-export function swimFish(index: number, time: number, pose: FishPose) {
+export function swimFish(index: number, time: number, pose: FishPose, feedAge = -1) {
   const lane = (index * 7 % 17) / 17;
   const phase = index * 2.39996 + time * (.135 + lane * .12);
   const radius = .78 + lane * 1.48;
@@ -43,5 +44,16 @@ export function swimFish(index: number, time: number, pose: FishPose) {
   const visit = Math.max(0, Math.cos(phase * 1.76 + index)) ** 8;
   pose.y = pond.level - .39 - lane * .16 + visit * .32;
   pose.wake = visit;
+  const interest=feedingResponse(feedAge,index);
+  if(interest>0){
+    const turn=phase+feedAge*(.59+lane*.11), radius=.20+lane*.65;
+    const x=feeder.target[0]+Math.cos(turn)*radius,z=feeder.target[1]+Math.sin(turn)*radius*.76;
+    const dx=x-pose.x,dz=z-pose.z;
+    const vx=dx*(1.-interest)-Math.sin(turn)*radius*interest,vz=dz*(1.-interest)+Math.cos(turn)*radius*.76*interest;
+    const heading=-Math.atan2(vz,vx);
+    pose.heading+=Math.atan2(Math.sin(heading-pose.heading),Math.cos(heading-pose.heading))*interest;
+    pose.x+=dx*interest;pose.z+=dz*interest;pose.y+=(pond.level-.11+.045*Math.sin(turn*2.)-pose.y)*interest;
+    pose.wake=Math.max(pose.wake,interest*(.42+.42*Math.max(0,Math.sin(turn))));
+  }
   return pose;
 }

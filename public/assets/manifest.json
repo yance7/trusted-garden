@@ -515,54 +515,6 @@
       "doubleSided": false
     },
     {
-      "name": "source-37-solid",
-      "family": "concrete",
-      "kind": "solid",
-      "cutout": false,
-      "roughness": 0.38,
-      "metallic": 0.22,
-      "color": [
-        0.23137254901960785,
-        0.43529411764705883,
-        0.403921568627451,
-        1
-      ],
-      "emissive": false,
-      "doubleSided": false
-    },
-    {
-      "name": "source-38-solid",
-      "family": "concrete",
-      "kind": "solid",
-      "cutout": false,
-      "roughness": 0.32,
-      "metallic": 0.35,
-      "color": [
-        0.14901960784313725,
-        0.19607843137254902,
-        0.1803921568627451,
-        1
-      ],
-      "emissive": false,
-      "doubleSided": false
-    },
-    {
-      "name": "source-39-solid",
-      "family": "concrete",
-      "kind": "solid",
-      "cutout": false,
-      "roughness": 0.18,
-      "metallic": 0,
-      "color": [
-        0.48627450980392156,
-        0.7450980392156863,
-        0.7529411764705882,
-        1
-      ],
-      "emissive": false,
-      "doubleSided": false
-    },
-    {
       "name": "source-40-solid",
       "family": "metal",
       "kind": "solid",
@@ -589,6 +541,22 @@
         0.8862745098039215,
         0.8784313725490196,
         0.8431372549019608,
+        1
+      ],
+      "emissive": false,
+      "doubleSided": false
+    },
+    {
+      "name": "source-38-solid",
+      "family": "metal",
+      "kind": "solid",
+      "cutout": false,
+      "roughness": 0.32,
+      "metallic": 0.35,
+      "color": [
+        0.14901960784313725,
+        0.19607843137254902,
+        0.1803921568627451,
         1
       ],
       "emissive": false,
@@ -669,6 +637,22 @@
         0.11372549019607843,
         0.1607843137254902,
         0.15294117647058825,
+        1
+      ],
+      "emissive": false,
+      "doubleSided": false
+    },
+    {
+      "name": "source-39-solid",
+      "family": "metal",
+      "kind": "solid",
+      "cutout": false,
+      "roughness": 0.18,
+      "metallic": 0,
+      "color": [
+        0.48627450980392156,
+        0.7450980392156863,
+        0.7529411764705882,
         1
       ],
       "emissive": false,
@@ -829,6 +813,22 @@
         0.7372549019607844,
         0.5450980392156862,
         0.28627450980392155,
+        1
+      ],
+      "emissive": false,
+      "doubleSided": false
+    },
+    {
+      "name": "source-37-solid",
+      "family": "concrete",
+      "kind": "solid",
+      "cutout": false,
+      "roughness": 0.38,
+      "metallic": 0.22,
+      "color": [
+        0.23137254901960785,
+        0.43529411764705883,
+        0.403921568627451,
         1
       ],
       "emissive": false,
@@ -2230,9 +2230,9 @@
   "textures": "textures/manifest.json",
   "inventory": "inventory.json",
   "stats": {
-    "triangles": 913640,
-    "drawBatches": 351,
-    "modelBytes": 10919276,
+    "triangles": 901828,
+    "drawBatches": 337,
+    "modelBytes": 10787408,
     "originalObjects": 2624,
     "extraComponents": 286,
     "generatedCornPlants": 378,

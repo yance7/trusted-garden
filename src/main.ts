@@ -45,6 +45,7 @@ async function boot(){
   let ui:UI;
   const controls=new Controls(camera,canvas,state,action=>ui?.action(action));
   const environment=new Environment(renderer,scene,camera);
+  const entryPhoto=request.get('photo');
   const world=await loadWorld((fraction,msg)=>{
     byId<HTMLProgressElement>('hdProgress').value=fraction;
     const display=getLocale()==='en'?msg:(msg.toLowerCase().includes('material')?'正在准备材质':'正在载入三维农场');
@@ -70,7 +71,9 @@ async function boot(){
     window.dispatchEvent(new Event('garden:soundchange'));
   };
   let operations=researchOperations(getSession()), lastEvent=getSession().events.at(-1)?.id;
+  world.setFeedEvent(getSession().events.find(event=>event.type==='feed-pulse')?.at);
   const unsubscribe=subscribeResearch(session=>{
+    world.setFeedEvent(session.events.find(event=>event.type==='feed-pulse')?.at);
     operations=researchOperations(session);const recent=session.events.at(-1);
     if(recent && recent.id!==lastEvent)controls.perform(recent.type.startsWith('plot-')||recent.type==='soil-profile'?'sample':'touch');
     lastEvent=recent?.id;
@@ -89,6 +92,11 @@ async function boot(){
     onFocus:approach,
     onOpenInPlace:station=>{ui.activeStation=station.id;ui.sync();},
     onClose:()=>{if(ui?.entered)canvas.focus();},
+    onWatchFeed:replay=>{
+      const time=state.time;photograph('feeder');state.time=time;
+      if(replay)world.startFeeding();
+      sound.feedCycle();
+    },
     getSound:()=>sound.preferences
   });
   let snapshotPending=false;
@@ -101,7 +109,9 @@ async function boot(){
     },'image/png');
   }
   ui=new UI(state,controls,snapshot,()=>environment.renderScale,{
-    enter:()=>{void sound.unlock();environment.enter(state.quality);world.delivery.prioritize(ui.currentLocation());void world.delivery.start();},
+    enter:()=>{void sound.unlock();environment.enter(state.quality);
+      if(entryPhoto&&!ui.activeStation)photograph(entryPhoto);
+      world.delivery.prioritize(ui.currentLocation());void world.delivery.start();},
     station:id=>stationConsole.open(id),
     mute:()=>{sound.setMuted(!sound.preferences.muted);void sound.unlock();mirrorSound();}
   });
@@ -109,14 +119,15 @@ async function boot(){
   byId<HTMLInputElement>('soundCaptions').onchange=e=>{sound.setCaptions((e.target as HTMLInputElement).checked);mirrorSound();};
   window.addEventListener('garden:language',mirrorSound);mirrorSound();
   function photograph(id:string){
-    const frame=fieldPhotos[id];if(!frame)return;
-    ui.focus(frame.view);controls.transition=0;state.cinematic=state.sundial=false;state.time=frame.time;
+    if(!Object.hasOwn(fieldPhotos,id))return;
+    const frame=fieldPhotos[id];ui.focus(frame.view,id);controls.transition=0;state.cinematic=state.sundial=false;state.time=frame.time;
     if(id==='pond')ui.weather('rain');
     camera.position.fromArray(frame.eye);controls.orbit.target.fromArray(frame.target);
     camera.lookAt(controls.orbit.target);controls.orbit.update();
     if(ui.guideOpen)ui.setGuide(false);
     renderer.shadowMap.needsUpdate=true;
   }
+  if(entryPhoto&&!ui.activeStation)photograph(entryPhoto);
   const photos=document.createElement('div');photos.className='choice-grid';
   const photoTitle=document.createElement('h4');byId('guide-map').append(photoTitle,photos);
   const photoLabels=()=>{photoTitle.textContent=t('Photography locations','摄影取景点');photos.replaceChildren();
@@ -137,7 +148,7 @@ async function boot(){
     ray.far=hit.distance-.02;
     const blocked=ray.intersectObjects(world.solids,false).some(row=>row.object.visible);
     const id=stationById(hit.object.userData.station)?.id;
-    if(id&&!blocked)stationConsole.open(id);
+    if(id&&!blocked)stationConsole.open(id,!hit.object.userData.localFeeder);
   });
   showTextureStatus(world.delivery);
   world.delivery.prioritize(state.view);
@@ -150,7 +161,7 @@ async function boot(){
       textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,modelBytes:world.manifest.stats.modelBytes,headVisible:!character.first,
       activity:character.activity,actionProgress:controls.motion.actionProgress,camera:camera.position.toArray(),position:controls.position.toArray(),renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
       canvas:[canvas.width,canvas.height],quality:state.quality,renderScale:environment.renderScale,renderFps,
-      waterRipple:world.waterRipple(),visibleLayers:state.layers,shadowRevision,textureDelivery:{...world.delivery.state},sound:{...sound.preferences,...sound.status},operations:{...operations}};
+      waterRipple:world.waterRipple(),feedingAge:world.feedAge(),visibleLayers:state.layers,shadowRevision,textureDelivery:{...world.delivery.state},sound:{...sound.preferences,...sound.status},operations:{...operations}};
   };
   window.__garden={ready:true,getState:()=>({...state,position:controls.position.toArray(),station:ui.activeStation}),stats,focus:view=>ui.focus(view),
     setTime:value=>{state.time=T.MathUtils.clamp(value,0,1);},photograph,useStation:id=>{const station=stationById(id);if(station)stationConsole.open(station.id);},
@@ -163,7 +174,11 @@ async function boot(){
     if(localView!==lastView){lastView=localView;world.delivery.prioritize(localView);}
     if(state.sundial&&!reducedMotion.matches)state.time=(state.time+dt/80)%1;
     controls.update(dt,elapsed);
-    character.root.visible=state.layers.base;character.update(controls.position,controls.yaw,controls.speed,dt,state.walkMode&&state.person==='first',now/1000,controls.motion);
+    // A fixed instrument camera can sit just behind the parked avatar after a walk.
+    // Exclude it from that very near camera volume to keep the device readable.
+    const cameraAtPlayer=!state.walkMode && Math.abs(camera.position.y-controls.position.y)<2.7 &&
+      (camera.position.x-controls.position.x)**2+(camera.position.z-controls.position.z)**2<1.5;
+    character.root.visible=state.layers.base&&!cameraAtPlayer;character.update(controls.position,controls.yaw,controls.speed,dt,state.walkMode&&state.person==='first',now/1000,controls.motion);
     if(state.walkMode){environment.setShadowFocus(controls.position);walkShadow+=dt;
       const animating=controls.speed>.02 || !!controls.motion.action;
       if(walkShadow>(animating?1/12:1)){renderer.shadowMap.needsUpdate=true;walkShadow=0;}

@@ -27,6 +27,7 @@ export const stations: Station[] = [
 const approachPoints = [
   ...stations.map(station => ({ id:station.id, x:station.position[0], z:station.position[2], distance:station.object.startsWith('Compute_WallDisplay') ? 3 : 2.6 })),
   { id:'pond' as const, x:5.9, z:6.1, distance:3.2 },
+  { id:'pond' as const, x:12.70, z:6.50, distance:3.0 },
   { id:'crop' as const, x:-5.1, z:.4, distance:3.3 }
 ];
 export function nearbyStations(position: {x:number;z:number}): StationId[] {

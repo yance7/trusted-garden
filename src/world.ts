@@ -13,8 +13,10 @@ import { openPondTank, waterReflectionLayer } from './field-water';
 import { createBuildingDetails, farmGlazing, openFarmDoors } from './field-buildings';
 import { walkSurvey } from './walk-survey';
 import { detailBudgetBytes } from './delivery-policy';
+import { farmServices } from './farm-services';
+import { feedingDuration } from './feeding';
 export const assetURL = (path: string) => new URL(`assets/${path}`, document.baseURI).href;
-export interface World { root: T.Group; meshes: T.Mesh[]; solids: T.Object3D[]; obstacles: Obstacle[]; ground:Obstacle[]; manifest: { stats: Record<string, number> }; delivery:TextureDelivery; update(state: AppState, time: number, player?: T.Vector3 | null, water?: FarmWaterControls): void; waterRipple(): number[][]; dispose(): void }
+export interface World { root: T.Group; meshes: T.Mesh[]; solids: T.Object3D[]; obstacles: Obstacle[]; ground:Obstacle[]; manifest: { stats: Record<string, number> }; delivery:TextureDelivery; startFeeding():void; setFeedEvent(at?: string):void; feedAge():number; update(state: AppState, time: number, player?: T.Vector3 | null, water?: FarmWaterControls): void; waterRipple(): number[][]; dispose(): void }
 export async function loadWorld(onProgress: (value: number, message: string) => void, renderer:T.WebGLRenderer): Promise<World> {
   const json = (file: string) => readJSON<any>(assetURL(file));
   const [manifest, inventory, deliveryManifest] = await Promise.all([json('manifest.json'), json('inventory.json'),readJSON<DeliveryManifest>(assetURL('delivery.json'))]);
@@ -86,9 +88,10 @@ export async function loadWorld(onProgress: (value: number, message: string) => 
   // All survey objects remain in the source inventory. These water bodies and animals use the measured geometry above.
   for (const mesh of replaced) { mesh.removeFromParent(); mesh.geometry.dispose(); }
   const vegetation = createVegetation(climate,inventory.sourceObjects,grassMaterial), wetland = createWetland(climate, waterNormal, boardMaterial), buildings = createBuildingDetails(climate, inventory.sourceObjects);
-  root.add(vegetation.group, wetland.group, buildings.group);
+  const services=farmServices();root.add(vegetation.group, wetland.group, buildings.group,services.group);
+  solids.push(...services.meshes.filter(mesh=>mesh.name.startsWith('Pond feeder ·')));
   for (const mesh of vegetation.meshes) if (mesh.userData.region === 'rice') mesh.layers.enable(waterReflectionLayer);
-  meshes.push(...vegetation.meshes,...wetland.meshes,...buildings.meshes);
+  meshes.push(...vegetation.meshes,...wetland.meshes,...buildings.meshes,...services.meshes);
   for (const mesh of [...vegetation.meshes,...wetland.surfaces.map(s=>s.mesh)]) {
     const material=mesh.material;
     if (!(material instanceof T.MeshStandardMaterial) || mesh.userData.region==='site' || mesh.name.includes('pendant dew') || overlayTargets.some(target=>target.material===material)) continue;
@@ -102,7 +105,14 @@ export async function loadWorld(onProgress: (value: number, message: string) => 
   const { ground, obstacles } = walkSurvey(inventory, riceGround);
   const calmColor = new T.Color(0x477c69), stressColor = new T.Color(0xd3843e);
   let overlayKey = '', growthDay = -1, layerKey = '';
-  return { root, meshes, solids, obstacles, ground, manifest, delivery,
+  let feedStart=-Infinity,feedEvent:string|undefined;
+  const feedAge=()=>{const age=performance.now()/1000-feedStart;return age>=0&&age<feedingDuration?age:-1;};
+  return { root, meshes, solids, obstacles, ground, manifest, delivery,feedAge,
+    startFeeding(){feedStart=performance.now()/1000;},
+    setFeedEvent(at){
+      if(at===feedEvent)return;feedEvent=at;
+      feedStart=at?performance.now()/1000-Math.max(0,(Date.now()-Date.parse(at))/1000):-Infinity;
+    },
     update(state, time, player, water = waterAtRest) {
       telemetry.update(state);
       climate.update(state.weather,time,player);
@@ -110,7 +120,9 @@ export async function loadWorld(onProgress: (value: number, message: string) => 
       const nextLayers = Object.keys(state.layers).map(k => `${k}:${state.layers[k] !== false}`).join('|');
       if (nextLayers !== layerKey) { layerKey = nextLayers; for (const mesh of meshes) mesh.visible = state.layers[mesh.userData.layer] !== false; }
       vegetation.update(state.day,growth(state.day),lite);
-      wetland.update(time,state.weather,state.time,water,lite,state.layers.water !== false);
+      const age=feedAge();
+      wetland.update(time,state.weather,state.time,water,lite,state.layers.water !== false,age);
+      services.update(age,water.aerating,state.layers.water!==false&&state.layers.actuators!==false,Boolean(feedEvent));
       buildings.update(state.time,state.layers.base !== false);
       const nextOverlay = state.overlay ? state.scenario : '';
       if (nextOverlay !== overlayKey) {

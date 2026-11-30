@@ -13,7 +13,16 @@ try{
    const response=await page.goto(url(file));assert.equal(response.status(),200);await page.waitForLoadState('networkidle');page.off('request',track);
    assert.equal(await page.locator('h1').count(),1);assert.ok((await page.locator('article').innerText()).length>250,file+' has readable English text');
    await page.click('#gardenLanguage');assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
-   assert.match(await page.locator('article').innerText(),/[\u3400-\u9fff]{4}/u);await page.click('#gardenLanguage');
+   assert.match(await page.locator('article').innerText(),/[\u3400-\u9fff]{4}/u);
+   if(file==='design.html'){
+    for(const name of ['services','feeder']){
+     const link=page.locator('.service-plates a[href*="photo='+name+'"]');
+     assert.equal(new URL(await link.getAttribute('href'),page.url()).searchParams.get('lang'),'zh');
+     const image=page.locator('.service-plates img[src*="'+name+'.webp"]');await image.scrollIntoViewIfNeeded();
+     await image.evaluate(e=>e.decode());assert.equal(await image.evaluate(e=>e.naturalWidth),1280);
+    }
+   }
+   await page.click('#gardenLanguage');
    assert.equal(await page.locator('#siteNav a[aria-current="page"]').count(),1);
    assert.equal(await page.evaluate(()=>!!window.__garden),false);
    assert.deepEqual(requests.filter(r=>/\.(glb|ktx2|wasm)(?:\?|$)|\/assets\/(?:textures|previews|manifest\.json|delivery\.json|inventory\.json)/.test(r)),[]);
