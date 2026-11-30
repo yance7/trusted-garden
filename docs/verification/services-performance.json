@@ -1,14 +1,14 @@
 {
-  "recordedAt": "2026-11-30T14:24:26.992Z",
-  "initialBytes": 19587799,
+  "recordedAt": "2026-11-30T14:45:51.335Z",
+  "initialBytes": 19587816,
   "entry": [
     {
       "file": "/",
       "bytes": 14419
     },
     {
-      "file": "/assets/farm-C0vDKidr.js",
-      "bytes": 999913
+      "file": "/assets/farm-DPrDw44r.js",
+      "bytes": 999930
     },
     {
       "file": "/assets/navigation-B38abv_v.js",
@@ -19,12 +19,12 @@
       "bytes": 2755
     },
     {
-      "file": "/assets/farm-BXbpsMNG.css",
-      "bytes": 21880
-    },
-    {
       "file": "/assets/field-copy-DYlYVH_X.js",
       "bytes": 52032
+    },
+    {
+      "file": "/assets/farm-BXbpsMNG.css",
+      "bytes": 21880
     },
     {
       "file": "/assets/manifest.json",
@@ -59,16 +59,20 @@
       "bytes": 164556
     },
     {
-      "file": "/assets/previews/wood-color.webp",
-      "bytes": 92774
-    },
-    {
       "file": "/assets/previews/concrete-orm.webp",
       "bytes": 30578
     },
     {
+      "file": "/assets/previews/wood-color.webp",
+      "bytes": 92774
+    },
+    {
       "file": "/assets/previews/wood-normal.webp",
       "bytes": 9542
+    },
+    {
+      "file": "/assets/previews/wood-orm.webp",
+      "bytes": 28174
     },
     {
       "file": "/assets/previews/soil-color.webp",
@@ -79,40 +83,36 @@
       "bytes": 150584
     },
     {
-      "file": "/assets/previews/wood-orm.webp",
-      "bytes": 28174
-    },
-    {
       "file": "/assets/previews/soil-orm.webp",
       "bytes": 83812
-    },
-    {
-      "file": "/assets/previews/bark-normal.webp",
-      "bytes": 137988
     },
     {
       "file": "/assets/previews/bark-color.webp",
       "bytes": 126164
     },
     {
-      "file": "/assets/previews/bark-orm.webp",
-      "bytes": 63244
+      "file": "/assets/previews/bark-normal.webp",
+      "bytes": 137988
     },
     {
-      "file": "/assets/previews/metal-color.webp",
-      "bytes": 3490
+      "file": "/assets/previews/bark-orm.webp",
+      "bytes": 63244
     },
     {
       "file": "/assets/previews/leaf-color.webp",
       "bytes": 22788
     },
     {
+      "file": "/assets/previews/leaf-normal.webp",
+      "bytes": 30020
+    },
+    {
       "file": "/assets/previews/leaf-orm.webp",
       "bytes": 55376
     },
     {
-      "file": "/assets/previews/leaf-normal.webp",
-      "bytes": 30020
+      "file": "/assets/previews/metal-color.webp",
+      "bytes": 3490
     },
     {
       "file": "/assets/previews/metal-normal.webp",
@@ -192,25 +192,25 @@
       "frames": 1380,
       "p50": 8.399999999997817,
       "p95": 16.700000000000728,
-      "mean": 9.691739130434787
+      "mean": 9.915507246376812
     },
     {
       "frames": 1380,
       "p50": 8.39999999999418,
       "p95": 16.700000000004366,
-      "mean": 9.571594202898542
+      "mean": 9.933405797101443
     },
     {
       "frames": 1380,
       "p50": 8.39999999999418,
-      "p95": 16.69999999999709,
-      "mean": 9.625797101449285
+      "p95": 16.700000000004366,
+      "mean": 9.933985507246378
     }
   ],
   "frames": 4140,
-  "p50": 8.39999999999418,
-  "p95": 16.700000000000728,
-  "mean": 9.629710144927538,
+  "p50": 8.399999999997817,
+  "p95": 16.700000000004366,
+  "mean": 9.927632850241544,
   "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B390 GPU (0x0000B080) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "canvas": [
     1920,
@@ -219,15 +219,15 @@
   "autoScale": 1,
   "errors": [],
   "mobileEmulation": {
-    "initialBytes": 19587799,
+    "initialBytes": 19587816,
     "entry": [
       {
         "file": "/",
         "bytes": 14419
       },
       {
-        "file": "/assets/farm-C0vDKidr.js",
-        "bytes": 999913
+        "file": "/assets/farm-DPrDw44r.js",
+        "bytes": 999930
       },
       {
         "file": "/assets/navigation-B38abv_v.js",
@@ -238,12 +238,12 @@
         "bytes": 2755
       },
       {
-        "file": "/assets/field-copy-DYlYVH_X.js",
-        "bytes": 52032
-      },
-      {
         "file": "/assets/farm-BXbpsMNG.css",
         "bytes": 21880
+      },
+      {
+        "file": "/assets/field-copy-DYlYVH_X.js",
+        "bytes": 52032
       },
       {
         "file": "/assets/manifest.json",
@@ -290,12 +290,12 @@
         "bytes": 9542
       },
       {
-        "file": "/assets/previews/wood-orm.webp",
-        "bytes": 28174
-      },
-      {
         "file": "/assets/previews/soil-color.webp",
         "bytes": 97678
+      },
+      {
+        "file": "/assets/previews/wood-orm.webp",
+        "bytes": 28174
       },
       {
         "file": "/assets/previews/soil-normal.webp",
@@ -330,16 +330,16 @@
         "bytes": 55376
       },
       {
+        "file": "/assets/previews/metal-color.webp",
+        "bytes": 3490
+      },
+      {
         "file": "/assets/previews/metal-normal.webp",
         "bytes": 548
       },
       {
         "file": "/assets/previews/metal-orm.webp",
         "bytes": 1696
-      },
-      {
-        "file": "/assets/previews/metal-color.webp",
-        "bytes": 3490
       },
       {
         "file": "/assets/previews/grass-color.webp",
@@ -409,15 +409,15 @@
     "runs": [
       {
         "frames": 900,
-        "p50": 8.300000000001091,
+        "p50": 8.30000000000291,
         "p95": 8.5,
-        "mean": 8.332999999999998
+        "mean": 8.333666666666666
       }
     ],
     "frames": 900,
-    "p50": 8.300000000001091,
+    "p50": 8.30000000000291,
     "p95": 8.5,
-    "mean": 8.332999999999998,
+    "mean": 8.333666666666666,
     "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B390 GPU (0x0000B080) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "canvas": [
       780,

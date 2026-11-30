@@ -59,7 +59,12 @@ try {
   await press('#v7Photo');assert.equal((await state()).photo,true);await press('#v7ExitPhoto');assert.equal((await state()).photo,false);steps.push('photo mode');
   await frame();
   const expected=await page.evaluate(()=>window.__garden.stats().canvas);
-  const [download]=await Promise.all([page.waitForEvent('download',{timeout:software?180000:30000}),press('#v7Shot')]);
+  // Save photo starts a blob download. Its completion is the download event,
+  // so the click must not also wait for an unrelated page navigation.
+  const [download]=await Promise.all([
+    page.waitForEvent('download',{timeout:software?180000:30000}),
+    page.locator('#v7Shot').click({force:software,noWaitAfter:true})
+  ]);
   assert.match(download.suggestedFilename(),/\.png$/);await download.saveAs(`${out}/snapshot.png`);
   const metadata=await sharp(`${out}/snapshot.png`).metadata();assert.deepEqual([metadata.width,metadata.height],expected);
   steps.push('actual PNG snapshot download');
