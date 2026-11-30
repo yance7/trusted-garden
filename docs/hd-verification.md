@@ -1,4 +1,34 @@
-# V0.8 HD 本地验证记录
+# Trusted Garden 验证记录
+
+## 2026-11-30 农场探索版
+
+在本机 Chrome 的 Intel Arc B390 / Direct3D 11 后端测试生产构建。1920 × 1080 视口使用默认 Auto 档。加载材质并预热后，沿八个固定视点加一段实际步行运行三轮。统计相邻实际绘制帧的时间间隔，包含绘制过程中的卡顿。
+
+| 检查 | 实测 |
+|---|---|
+| 1080p 固定路线 | 4,140 帧，三轮合并 p95 **16.8 ms**，平均 10.46 ms。三轮各自的 p95 分别为 16.8、16.8、16.7 ms。结束时实际画布为 1920 × 1080。 |
+| 首次可进入漫游 | 全新浏览上下文中初始响应体共 19,214,687 字节（18.33 MiB），包含 HTML 与进入前已完成的资源。完整 4K 细节升级在进入后后台执行。 |
+| 触屏视口 | 同一桌面 GPU，390 × 844、DPR 2，900 帧的 p95 为 8.5 ms。另用 Chrome 触屏协议操作摇杆、停步、开合手册和取样。实际手机硬件帧率仍需真机测量。 |
+| 构建和行为 | TypeScript 和生产构建通过，47 项单元测试通过。真实浏览器还覆盖画质、七种天气、移动触控、减少动态效果、重试、显存预算、页面跳转与中英切换。 |
+| 连续步行 | 使用实际场地碰撞体，仅在起点放置角色一次，连续走过 124.9 米。途经入口、B 区、鱼池栈道、控制室东门，最后进入温室。 |
+| 三维设备 | 在最终 WebGL 像素中逐块检测七屏，每块的中心与四角均可见，七次指针命中对应仪器。科研流程产生 20 条事件，刷新续接、暂缓与批准、签署、重置和笔记联动均有浏览器验证。 |
+| 采后图像 | 三张原图校验归档成员，三个 Grad-CAM 由原作者 V1 权重离线生成。田间运行读数及摄食声像片段按教学模拟标识。 |
+| 声音 | 从浏览器最终混音采集 13.78 秒的 48 kHz 双声道 WAV。温室同一听点的 RMS 在提升循环后由 0.00962 升至 0.04594，字幕与对应落脚事件一致。已测静音、音量持久化与页面可见性事件触发的暂停和恢复。耳机听辨仍需人工试听。 |
+| 摄影 | 玉米、稻穗、池岸、试验田全景、温室、暮色控制室、脚步、取样和触屏各导出一张原生 3840 × 2160 PNG。六张实景摄影的 WebP 缩图随说明页发布。 |
+
+复现时先执行 `npm ci`、`npm test`、`npm run build` 和 `npm run preview`，然后以终端显示的生产预览 URL 调用相应脚本。以下默认端口为 4173。
+
+```sh
+node tools/benchmark-exploration.mjs http://127.0.0.1:4173/
+node tools/capture-exploration.mjs http://127.0.0.1:4173/ --guide-images
+node tools/verify-stations.mjs http://127.0.0.1:4173/
+node tools/verify-soundscape.mjs http://127.0.0.1:4173/
+node tools/verify-mobile.mjs http://127.0.0.1:4173/
+```
+
+`evidence/exploration/performance.json` 保留实际请求、三轮采样、画布和 GPU 信息。`evidence/exploration/` 与 `evidence/exploration-before/` 保存新版与升级前的原始截图。音频与听点记录位于 `evidence/exploration-audio/`。这些本地验收文件通过上述工具生成。仓库包含网站运行所需的全部发布素材。
+
+## 2026-10-29 高清基线
 
 初次验证日期：2026-10-29。以下开发阶段记录对应 `feature/v08-hd`，该阶段保留原线上 V0.8；最终发布前复核见文末。
 
@@ -32,7 +62,7 @@
 ## 本次明确的取舍
 
 - 用户取消资源体积限制，使用完整原生 4K 材质。性能档降低内部输出、阴影与 AO，保留高精度模型与材质。
-- 使用本地 WebP 与 Meshopt；当前没有 KTX2、按区流式加载或几何 LOD，不宣称这些已完成。
+- 使用本地 WebP 预览与 KTX2 细节材质、Meshopt；本轮（2026-10-30）尚未实现按区流式加载或几何 LOD，不宣称这些已完成。
 - 保留场地结构与模拟数据声明；人物为可复现的骨骼技术员，仍需用户对整体艺术质量验收。
 - 本次没有修改 DNS、域名、线上网站或主分支内容。
 
@@ -142,3 +172,55 @@ CI 在 Linux 上重新运行资产生成，`trusted-garden-v0.8-hd.glb` 比本�
 验证：资产与状态测试 18/18；`verify-pages` 13 项、`verify-viewport` 1440/390/360/320 四档、`verify-review-fixes` 8/8、`verify-hd` 十二项交互步骤、`verify-loading` 本机约 3.9 秒进入且 28/28 材质补齐，页面错误均为零。
 
 发布复核：`404969b` 的 Pages 运行 `42024785151` build / deploy 均成功。线上 `navigation-DA9AhdWA.css` 与 `farm-BcGJ3gJ2.js` 的 SHA-256 与本地产物一致，`story.html` 已含新的卡片结构。真实网络经本机代理复核：`verify-pages` 13 项、`verify-viewport` 1440/390/360/320 四档、`verify-hd` 十二项交互步骤全部零错误，线上截图确认页头两层结构、选中态与文档卡片渲染正常。
+
+## 2026-11-21 性能与体验打磨
+
+本轮按「运行时性能治理 → 加载与移动端 → 工程化」执行，未改变 4K 画质基准、模拟数据定位或部署方式。
+
+### 运行时
+
+- 新增默认 Auto 画质档：2 秒窗口 p95 帧时连续超出预算时按 0.85 步进降低内部渲染分辨率（下限 0.60），每次重置后有 2.5 秒预热；p95 低于 14ms 连续三个窗口按 0.05 回升。降到 0.68 以下才关闭 GTAO 并把阴影降到 2048；几何与材质始终不变。手动 High / Performance / Photo HD 行为不变，`?quality=performance|high|photo` 仍可指定启动档，画质条显示 Auto 的实时比例。
+- 去掉仅为截图常开的 `preserveDrawingBuffer`；截图改为同帧渲染后 `toBlob`，真实 PNG 下载回归通过。
+- `world.update` 不再逐帧创建 Color / 数组：风险叠加颜色与作物生长变换只在场景、图层或生长日变化时重算。
+- 池塘与渔菜共生共用一张 4K 法线，涟漪改为每材质 shader UV 偏移（独立相位与反向漂移）；同区域多个水面再加索引微差。`stats().waterRipple` 暴露当前偏移。
+- 发现并修复窄屏遗留缺陷：旧 V0.5 的 `min(640px, 100vw - 625px)` 在 390px 视口产生负宽度，`#storyStrip` 被压到 43px；改为 `width:auto`（366px @390），并补进 760px 规则。
+
+### 加载与纹理
+
+- 28 张预览由 1024px 降为 512px：6.0MB → 1.59MB；入口进度按模型 / 预览实际字节加权，不再按拍定权重跳变。
+- 细节队列按当前视点重排（pond → water 优先，field → leaf 优先），切换视点时对未开始的任务重新排序。
+- 新增显存预算：默认 512MB，`navigator.deviceMemory ≤ 2GB` 时 256MB，`?textureBudgetMB=` 可覆盖。达到预算后状态条显示已用 MB 并提供 "Continue detail"，每次追加 128MB；仍不会上传未压缩 4K。
+- 预算与优先级均为纯函数（`src/delivery-policy.ts`）并纳入单测。
+
+### 移动端与无障碍
+
+- 触摸 / 窄屏漫游新增左下虚拟摇杆（指针事件，复用桌面碰撞与地面高度）；移动端漫游面板移到右下避免遮挡；漫游时故事条与作物时间条淡出。
+- reduced-motion 下冻结导览自动换景、cinematic 自转与日晷时间；第一人称头部起伏和视点瞬移此前已覆盖。雨 / 风等环境粒子保留，仅停止大幅相机运动，这是明示取舍。
+- 进入场景后焦点移交 canvas；canvas 可聚焦并用方向键环绕视角；Escape 关闭抽屉并把焦点还给 Live controls；故事条 `aria-live=polite`。
+
+### 验证（2026-11-21，本机 Intel Arc B390 / 无头 Chrome）
+
+- 单元测试 30/30、类型检查、生产构建通过。
+- `verify-hd` 十二项、`verify-pages` 13 项、`verify-viewport` 1440/390/360/320、`verify-loading`（约 4.1 秒进入，28/28 补齐，失败仅补 1 张）、`verify-texture-recovery` 三种模式、`verify-adaptive`（软件渲染下降至 0.85，手动 High 保持 1.00）、`verify-a11y` 七项、`verify-mobile` 五项、`verify-delivery`（pond 首张 water-normal、field 首张 leaf-color，预算暂停 / 继续）、`verify-review-fixes` 8/8，页面错误均为零。
+- 帧时（八视点 30 秒，1920×1080 无头，仅作本机前后对比）：performance 14.74 → 12.45 ms（-15.5%），p95 24.9 → 16.8 ms；high 21.51 → 18.77 ms（-12.7%），p95 25.2 → 25.1 ms。漫游 draw call 未变（几何批次不变）。
+- 证据：`evidence/round1/`、`evidence/round2/`、`evidence/benchmark-path-before.json`、`evidence/benchmark-path-after.json`。
+
+### 决策
+
+- 不实施几何实例化：资产构建已把同材质 / 区域 / 图层的源对象合并为 351 个批次（`tools/assets/build.mjs`），草叶与玉米不是逐株网格；拆批再加实例属性会扩大导入契约与回归面，而 draw call 收益有限。保留为未来更换源资产时的选项。
+- 跨浏览器 / 跨显卡性能仍不保证；新增 CI 只验证交互正确性（自带 Chromium + 软件渲染），帧时基准仍为本地记录。
+
+## 2026-11-21 二次打磨：交付流水线与首屏限帧
+
+### 改动
+
+- `TextureDelivery` 下载 / 解码流水线：当前 KTX2 解码与上传期间预取下一张 compressed 字节；`prioritize()` 重排后若预取任务不再是下一张则丢弃重下。预取 promise 挂 catch 防止预算中断 / dispose 时产生未处理拒绝；失败仍按原路径标记 retry，不重复下载已完成的贴图。
+- 首屏限帧：进入农场前渲染节流到约 30fps（模拟与 UI 仍按 rAF 更新），Auto 治理只在真实渲染帧采样，避免把节流帧误判为慢帧；`stats().renderFps` 为最近 1 秒实际渲染帧率。
+- 图层可见性签名缓存：`world.update` 与 `createTelemetry` 只在图层开关组合变化时遍历 mesh / 显示屏设置 `visible`，其余帧零遍历。
+
+### 验证（2026-11-21，本机 Intel Arc B390 / 无头 Chrome，1440×900）
+
+- 4K 交付耗时（进入农场 → 28/28 complete，各 3 次）：改前 9.98 / 7.75 / 7.28s，改后 7.60 / 5.07 / 4.86s；中位 7.75 → 5.07s（-35%）。本地回环下收益主要来自下载与解码重叠；慢网络下预取收益更大。
+- 首屏实测约 26fps（30fps 节流的帧步进取整），进入后 78–103fps；`verify-loading` 进入耗时约 3.7s。
+- 单元测试 30/30、类型检查、生产构建通过；`verify-hd`、`verify-pages`、`verify-viewport`、`verify-adaptive`（软件渲染仍降至 0.85）、`verify-a11y`、`verify-mobile`、`verify-delivery`（pond 首张 water-normal、field 首张 leaf-color、预算暂停 22.4MB → 继续 72.7MB）、`verify-review-fixes`、`verify-loading`（28/28、失败仅补 1 张）、`verify-texture-recovery` 三模式全部通过，页面错误为零。
+- 证据：`evidence/round4-before.json`、`evidence/round4-after.json`、`evidence/round4-verify-*.log`。

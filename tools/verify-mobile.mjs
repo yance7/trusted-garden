@@ -1,0 +1,82 @@
+import { chromium, launchOptions } from './browser.mjs';
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const target = new URL(process.argv[2] || 'http://127.0.0.1:4175/');
+const out = process.env.EVIDENCE_DIR || 'evidence';
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch(launchOptions);
+try {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const page = await context.newPage(), errors = [], steps = [];
+  const input = await context.newCDPSession(page);
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto(target.href, { timeout: 180000, waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__garden?.ready, null, { timeout: 180000 });
+  await page.locator('#enterBtn').tap();
+  await page.waitForFunction(() => window.__garden.getState().walkMode && !window.__garden.stats().headVisible);
+  const state = () => page.evaluate(() => window.__garden.getState());
+  const entrance = (await state()).position;
+  assert.ok(Math.hypot(entrance[0] - 13.2, entrance[2] - 9.1) < .08 && Math.abs(entrance[1] - .43) < .04);
+  assert.equal(await page.locator('#hdJoystick').isVisible(), true);
+  assert.equal(await page.locator('#fieldGuide').isVisible(), false);
+  assert.equal(await page.locator('#storyStrip').isVisible(), false);
+  assert.equal(await page.locator('#daySlider').isVisible(), false);
+  steps.push('The default entrance opens first-person exploration on the pond deck; the guide stays folded.');
+
+  const stick = await page.locator('#hdJoystick').boundingBox();
+  assert.ok(stick && stick.width >= 80 && stick.x >= 0 && stick.y + stick.height <= 845);
+  const cx = stick.x + stick.width / 2, cy = stick.y + stick.height / 2;
+  const touchPoint = (x, y) => ({ x, y, id: 1, radiusX: 4, radiusY: 4, force: .8 });
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint(cx, cy)] });
+  await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [touchPoint(cx, cy - stick.height * .33)] });
+  await page.waitForFunction(([x, , z]) => {
+    const p = window.__garden.getState().position;
+    return Math.hypot(p[0] - x, p[2] - z) > .38;
+  }, entrance);
+  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForFunction(() => window.__garden.stats().activity === 'idle');
+  await page.evaluate(() => window.__garden.measureFrames(12));
+  const idle = (await state()).position;
+  await page.evaluate(() => window.__garden.measureFrames(12));
+  const settled = (await state()).position;
+  assert.ok(Math.hypot(settled[0] - idle[0], settled[2] - idle[2]) < .025);
+  steps.push('A real touch drag moves the capsule and releasing the stick settles both the body and the gait.');
+  await page.screenshot({ path: join(out, 'mobile-walk.png') });
+
+  await page.locator('#guideToggle').tap();
+  assert.equal(await page.locator('#guideToggle').getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('#hdJoystick').isVisible(), false);
+  for (const anchor of ['map', 'research', 'weather', 'tools']) assert.ok(await page.locator('.guide-index a[href="#guide-' + anchor + '"]').isVisible());
+  const guide = await page.locator('#fieldGuide').boundingBox();
+  assert.ok(guide && guide.x >= -1 && guide.x + guide.width <= 391 && guide.y >= -1 && guide.y + guide.height <= 845);
+  await page.screenshot({ path: join(out, 'mobile-guide.png') });
+  await page.keyboard.down('w');
+  await page.evaluate(() => window.__garden.measureFrames(12));
+  await page.keyboard.up('w');
+  const guided = (await state()).position;
+  assert.ok(Math.hypot(guided[0] - settled[0], guided[2] - settled[2]) < .025);
+  steps.push('The open guide fits the viewport, hides the stick, and captures movement keys.');
+
+  await page.locator('#v8Third').tap();
+  await page.locator('#sampleHere').tap();
+  await page.waitForFunction(() => window.__garden.stats().activity === 'crouch-sample' && window.__garden.stats().headVisible);
+  await page.waitForFunction(() => {
+    const progress=window.__garden.stats().actionProgress;
+    return progress === undefined || (progress >= .44 && progress <= .67);
+  });
+  assert.equal(await page.locator('#fieldGuide').isVisible(), false);
+  await page.screenshot({ path: join(out, 'mobile-sample.png') });
+  await page.locator('#guideToggle').tap();
+  await page.locator('#v8Exit').tap();
+  await page.locator('#guideClose').tap();
+  assert.equal((await state()).walkMode, false);
+  assert.equal(await page.locator('#hdJoystick').isVisible(), false);
+  steps.push('The guide switches to third person, plays the sampling gesture, and returns to orbit.');
+  assert.deepEqual(errors, []);
+  writeFileSync(join(out, 'mobile.json'), JSON.stringify({ target: target.href, entrance, settled, guide, steps, errors }, null, 2));
+  console.log(JSON.stringify({ entrance, settled, steps, errors }));
+  await context.close();
+} finally { await browser.close(); }

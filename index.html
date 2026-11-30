@@ -1,101 +1,70 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183b36"><meta name="description" content="Explore a rain-washed reference farm on foot. Inspect the field plots, aquaponics and seven working research terminals.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Trusted Garden — V0.8 HD · Intelligent Reference Farm</title>
-
-
-</head>
-<body>
+<title data-zh="Trusted Garden · 农场探索">Trusted Garden — Field exploration</title>
+<script type="module" src="/src/main.ts"></script>
+</head><body class="farm-page">
 <!-- site-header:farm -->
 <main id="app">
-  <canvas id="gl" tabindex="-1" aria-label="Interactive 3D reference farm"></canvas><div class="skywash"></div><div id="labels"></div>
-  <div class="loading" id="loading"><div>Preparing Reference Farm 001 / V0.8…<small>Detailed local models · physically based materials</small></div></div>
-
-
-  <div class="left-rail">
-    <div class="rail-head">View sequence</div>
-    <button class="viewbtn active" data-view="overview"><i>01</i><span>Master plan</span></button>
-    <button class="viewbtn" data-view="entrance"><i>02</i><span>Arrival / visitor spine</span></button>
-    <button class="viewbtn" data-view="compute"><i>03</i><span>Computational field layer</span></button>
-    <button class="viewbtn" data-view="field"><i>04</i><span>Maize trial plots</span></button>
-    <button class="viewbtn" data-view="pond"><i>05</i><span>Fish pond</span></button>
-    <button class="viewbtn" data-view="aqua"><i>06</i><span>Aquaponics loop</span></button>
-    <button class="viewbtn" data-view="control"><i>07</i><span>Control pavilion</span></button>
-    <button class="viewbtn" data-view="north"><i>08</i><span>Reference-farm vista</span></button>
-  </div>
-
-  <div class="compass"></div>
-  <div class="system-status">
-    <div class="status-item"><b>18</b><span>sensing endpoints</span></div>
-    <div class="status-item"><b>11</b><span>controlled actuators</span></div>
-    <div class="status-item"><b>3</b><span>robotic platforms</span></div>
-    <div class="status-item"><b>1</b><span>edge control fabric</span></div>
-  </div>
-  <div class="mode-switcher">
-    <div class="mode-title">Drawing mode</div>
-    <button class="modebtn active" data-mode="spatial">Spatial model<small>architecture + landscape</small></button>
-    <button class="modebtn" data-mode="systems">Systems model<small>sensors, compute, actuators</small></button>
-    <button class="modebtn" data-mode="flow">Data & control flow<small>sense → compute → act → verify</small></button>
-  </div>
-  <div class="flow-panel" id="flowPanel">Computational layer · live schematic overlay</div>
-  <svg id="dataflow" aria-hidden="true"></svg>
-
-  <div class="bottom-story" id="storyStrip">
-    <div class="story-kicker" id="storyKicker">01 / Reference implementation</div>
-    <div class="story-title" id="storyTitle">A farm designed to be read, tested and replicated.</div>
-    <div class="story-copy" id="storyCopy">Three maize treatments, one monitored fish system, an aquaponics loop and a human-supervised control pavilion share the same evidence trail.</div>
-    <div class="story-nav"><button class="roundbtn" id="prevTour">‹</button><button class="roundbtn" id="nextTour">›</button></div>
-  </div>
-
-  <div class="timebar"><label>Crop season</label><input id="daySlider" type="range" min="1" max="60" value="46"/><span id="dayText">Day 46 · reproductive stage</span></div>
-
-  <aside class="drawer" id="drawer">
-    <div class="drawer-head"><div class="eyebrow" id="drawerType">Site / reference implementation</div><h2 id="drawerTitle">Master plan</h2><p id="drawerDesc">A compact, replicable experimental farm where physical operations and digital records remain legible to visitors, researchers and farmers.</p></div>
-    <div class="drawer-section"><h3>Current condition</h3><div class="metrics" id="metrics"></div></div>
-    <div class="drawer-section"><h3>Control action</h3><div class="decision" id="decision"></div></div>
-    <div class="drawer-section"><h3>Evidence trail</h3><div class="trace" id="trace"></div></div>
-    <div class="drawer-section"><h3>Scenario</h3><div class="scenario-grid"><button class="scenario active" data-s="normal">Normal</button><button class="scenario" data-s="drought">High ET</button><button class="scenario" data-s="oxygen">Low DO</button><button class="scenario" data-s="nutrient">Nutrient watch</button></div></div>
-    <div class="drawer-section"><h3>Drawing layers</h3><div class="drawer-layers">
-      <div class="toggle-row"><span>Sensors</span><button class="switch on" data-layer="sensors"></button></div>
-      <div class="toggle-row"><span>Robotics</span><button class="switch on" data-layer="robotics"></button></div>
-      <div class="toggle-row"><span>Edge compute</span><button class="switch on" data-layer="compute"></button></div>
-      <div class="toggle-row"><span>Network</span><button class="switch on" data-layer="network"></button></div>
-      <div class="toggle-row"><span>Actuators</span><button class="switch on" data-layer="actuators"></button></div>
-      <div class="toggle-row"><span>Irrigation</span><button class="switch on" data-layer="irrigation"></button></div>
-      <div class="toggle-row"><span>Water loop</span><button class="switch on" data-layer="waterloop"></button></div>
-      <div class="toggle-row"><span>Risk overlay</span><button class="switch" id="dataOverlay"></button></div>
-      <div class="toggle-row"><span>Labels</span><button class="switch on" id="labelSwitch"></button></div>
-    </div></div>
-  </aside>
-
-
-  <div class="weather-vignette" id="weatherVignette"></div>
-  <section class="weather-dock" id="weatherDock">
-    <div class="weather-head"><div><span>Natural conditions</span><b id="weatherName">Clear / field morning</b></div><button class="topbtn" id="resetViewBtn" style="padding:6px 8px">Reset view</button></div>
-    <div class="weather-readout"><div><b id="wTemp">24.8°</b><small>air</small></div><div><b id="wRh">61%</b><small>RH</small></div><div><b id="wWind">2.4</b><small>m/s wind</small></div><div><b id="wRain">0.0</b><small>mm/h</small></div></div>
-    <div class="weather-row" id="weatherChoices"><button class="weather-chip active" data-w="clear">Clear</button><button class="weather-chip" data-w="cloud">Cloud</button><button class="weather-chip" data-w="rain">Rain</button><button class="weather-chip" data-w="storm">Storm</button><button class="weather-chip" data-w="heat">Heat</button><button class="weather-chip" data-w="wind">Wind</button><button class="weather-chip" data-w="fog">Fog</button></div>
-    <div class="weather-action" id="weatherAction">Routine sensing. Irrigation remains demand-driven.</div>
+  <canvas id="gl" tabindex="0" aria-label="Interactive farm. Walk with WASD or orbit with the arrow keys." data-aria-zh="互动农场。用 WASD 步行，或用方向键环绕观察。"></canvas>
+  <div id="labels"></div><svg id="dataflow" aria-hidden="true"></svg>
+  <div id="hdCrosshair" aria-hidden="true"></div>
+  <section class="hero" id="hero" aria-labelledby="arrival-title">
+    <div class="hero-copy">
+      <p class="hero-mark" data-zh="一号试验农场 · 清晨巡田">Field station 001 · Morning rounds</p>
+      <h1 id="arrival-title" data-zh="雨后，走进农场。">After the rain.</h1>
+      <p class="hero-intro" data-zh="沿栈道从鱼池走到玉米试验田。观察水纹，听泵声的方向，走近研究员每天使用的仪器。">Follow the boardwalk from the fish pond to the maize plots. Watch the water, listen to the pumps and read the instruments the researchers use.</p>
+      <div class="entrance-actions"><button type="button" id="enterBtn" class="enter" disabled data-zh="步入农场  ↗">Enter the farm  ↗</button><button type="button" id="inspectEntry" class="secondary-enter" disabled data-zh="开始科研巡检">Start an inspection</button></div>
+    </div>
+    <div class="arrival-caption"><span data-zh="养殖池栈道">Pond boardwalk</span><span aria-hidden="true"> / </span><span data-zh="1,180 平方米试验场">1,180 m² research site</span></div>
   </section>
-  <div class="quality-strip"><button id="qualityHigh" class="active">High detail</button><button id="qualityPerf">Performance</button></div>
-  <div class="v6-tooltip" id="v6Tooltip"></div>
-  <div class="screen-note">Control-room displays update with weather, pond and field state.</div>
-
-  <div class="hero" id="hero">
-    <div class="hero-copy"><div class="hero-mark">Computational agriculture / physical–digital reference farm</div><h1>A farm where computing is part of the landscape.</h1><p>Trusted Garden is designed as a sample room for a reproducible experimental farm. Cameras, soil probes, robotic scouts, water-quality instruments, edge computers and actuators are not hidden behind a dashboard—they are placed into a visible chain from observation to decision to verified action.</p><div class="hero-facts"><div><b>≈ 1,180 m²</b><span>concept footprint</span></div><div><b>Sense → Compute → Act</b><span>visible control architecture</span></div><div><b>Human gate</b><span>bounded autonomy</span></div></div><button class="enter" id="enterBtn">Enter the reference farm</button></div>
-    <div class="hero-side"><b>Reference Farm 001</b><p>V0.8 is a refined design study for a buildable reference farm with a physical weather layer, higher-detail field hardware, and an instrumented control room. The 3D hardware layer is research-informed; operating values shown in the interface remain simulated until connected to physical sensors.</p></div>
-  </div>
-
-
-
-</main>
-
-
-
-
-
-
-<script type="module" src="/src/main.ts"></script>
-</body></html>
+  <div class="loading" id="loading" role="status"><div><strong data-zh="正在准备农场">Preparing the farm</strong><small id="hdLoadMessage"></small><progress id="hdProgress" max="1" value="0"></progress></div></div>
+  <div id="walkHud" class="walk-hud"><div class="where-tag"><span class="compass-line" aria-hidden="true"></span><div><small id="hudClock"></small><strong id="whereAmI"></strong></div></div><div class="hud-actions"><button type="button" id="quickSound" aria-pressed="true" data-zh="声音">Sound</button><button type="button" id="guideToggle" aria-controls="fieldGuide" aria-expanded="false" data-zh="田野手册">Field guide</button></div></div>
+  <div class="sound-caption" id="soundCaption" aria-live="polite"></div>
+  <aside id="fieldGuide" class="field-guide" hidden aria-labelledby="guideTitle">
+    <header class="guide-head"><div><small data-zh="一号试验农场">Research station 001</small><h2 id="guideTitle" data-zh="田野手册">Field guide</h2></div><button type="button" id="guideClose" data-zh="关闭">Close</button></header>
+    <nav class="guide-index" aria-label="Field guide" data-aria-zh="田野手册"><a href="#guide-map" data-zh="地图">Map</a><a href="#guide-research" data-zh="巡检">Inspection</a><a href="#guide-weather" data-zh="环境">Conditions</a><a href="#guide-tools" data-zh="设置">Settings</a></nav>
+    <div class="guide-content">
+    <section id="guide-map"><h3 data-zh="场地地图">Site map</h3><div class="hd-minimap"><canvas id="hdMap" width="300" height="148" aria-label="Site map and camera location" data-aria-zh="场地地图与镜头位置"></canvas></div><div class="left-rail choice-grid"><button type="button" data-view="overview" data-zh="农场总览">Master plan</button>
+<button type="button" data-view="entrance" data-zh="入口栈道">Arrival path</button>
+<button type="button" data-view="compute" data-zh="田间计算">Field gateway</button>
+<button type="button" data-view="field" data-zh="玉米试验田">Maize trial plots</button>
+<button type="button" data-view="pond" data-zh="养殖池">Fish pond</button>
+<button type="button" data-view="aqua" data-zh="鱼菜共生">Greenhouse</button>
+<button type="button" data-view="control" data-zh="控制室">Control pavilion</button>
+<button type="button" data-view="north" data-zh="北平台与稻田">North deck & rice</button></div>
+    <div class="hd-mobile-controls"><label><span data-zh="视点">View</span><select id="hdMobileView"><option value="overview" data-zh="农场总览">Master plan</option><option value="entrance" data-zh="入口栈道">Arrival path</option><option value="compute" data-zh="田间计算">Field gateway</option><option value="field" data-zh="玉米试验田">Maize trial plots</option><option value="pond" data-zh="养殖池">Fish pond</option><option value="aqua" data-zh="鱼菜共生">Greenhouse</option><option value="control" data-zh="控制室">Control pavilion</option><option value="north" data-zh="北平台与稻田">North deck & rice</option></select></label><label><span data-zh="显示">Display</span><select id="hdMobileMode"><option value="spatial" data-zh="空间">Landscape</option><option value="systems" data-zh="设备">Equipment</option><option value="flow" data-zh="信号流">Signal flow</option></select></label></div>
+    <div class="mode-switcher choice-grid"><button type="button" data-mode="spatial" data-zh="空间">Landscape</button>
+<button type="button" data-mode="systems" data-zh="设备">Equipment</button>
+<button type="button" data-mode="flow" data-zh="信号流">Signal flow</button></div>
+    <div class="bottom-story" id="storyStrip" aria-live="polite"><small id="storyKicker"></small><h4 id="storyTitle"></h4><p id="storyCopy"></p><div class="story-nav"><button id="prevTour" type="button" aria-label="Previous viewpoint" data-aria-zh="上个视点">←</button><button id="nextTour" type="button" aria-label="Next viewpoint" data-aria-zh="下个视点">→</button></div></div></section>
+    <section id="guide-research"><h3 data-zh="科研终端">Research stations</h3><p data-zh="可自由查看仪器，也可以从上次进度继续巡检。农场操作均为模拟。">Inspect an instrument or resume the round at your last step. All farm operations are simulated.</p><div class="guide-buttons"><button type="button" id="inspectRoute" data-zh="打开巡检">Open inspection</button><button type="button" id="dataBtn" aria-controls="drawer" aria-expanded="false" data-zh="参考读数">Reference readings</button></div><div id="deviceList" class="choice-grid"></div><button id="sampleHere" type="button" data-zh="就地蹲下取样">Take a field sample</button>
+    <div class="drawer" id="drawer"><small id="drawerType"></small><h4 id="drawerTitle"></h4><p id="drawerDesc"></p><div class="metrics" id="metrics"></div><div class="decision" id="decision"></div><div class="trace" id="trace"></div><div class="scenario-grid choice-grid"><button type="button" data-s="normal" data-zh="日常">Normal</button>
+<button type="button" data-s="drought" data-zh="高蒸散">High ET</button>
+<button type="button" data-s="oxygen" data-zh="低氧">Low oxygen</button>
+<button type="button" data-s="nutrient" data-zh="养分观察">Nutrient watch</button></div><a id="drawerNotes" href="./notes.html" data-zh="阅读田野笔记 ↗">Read these field notes ↗</a></div></section>
+    <section id="guide-weather"><h3 data-zh="环境">Conditions</h3><div class="weather-dock" id="weatherDock"><div class="weather-head"><b id="weatherName"></b><button type="button" id="resetViewBtn" data-zh="重置视点">Reset view</button></div><div class="weather-readout"><div><b id="wTemp"></b><small data-zh="气温">Air</small></div><div><b id="wRh"></b><small data-zh="湿度">RH</small></div><div><b id="wWind"></b><small data-zh="风速 · m/s">Wind · m/s</small></div><div><b id="wRain"></b><small data-zh="雨量 · mm/h">Rain · mm/h</small></div></div>
+    <div class="weather-row choice-grid"><button type="button" data-w="clear" data-zh="晴">Clear</button>
+<button type="button" data-w="cloud" data-zh="多云">Cloud</button>
+<button type="button" data-w="rain" data-zh="小雨">Rain</button>
+<button type="button" data-w="storm" data-zh="暴雨">Storm</button>
+<button type="button" data-w="heat" data-zh="高温">Heat</button>
+<button type="button" data-w="wind" data-zh="大风">Wind</button>
+<button type="button" data-w="fog" data-zh="雾">Fog</button></div><p id="weatherAction"></p>
+    <div class="hd-time"><label for="v7Tod"><span data-zh="日内时刻">Time of day</span></label><input id="v7Tod" type="range" min="0" max="100" value="10"><output id="hdClock"></output></div>
+    <div class="timebar"><label for="daySlider"><span data-zh="生长期">Crop season</span></label><input id="daySlider" type="range" min="1" max="60" value="46"><output id="dayText"></output></div></div></section>
+    <section id="guide-tools"><h3 data-zh="镜头、声音与画质">Camera, sound & detail</h3>
+    <div class="hd-toolbar guide-buttons"><button type="button" id="tourBtn" data-zh="自动导览">Guided tour</button><button type="button" id="v8Walk" data-zh="漫游 / 鸟瞰">Walk / orbit</button><button type="button" id="v7Sundial" data-zh="日晷">Sundial</button><button type="button" id="v7Cinema" data-zh="环绕镜头">Orbit camera</button><button type="button" id="v7Shot" data-zh="保存照片">Save photo</button><button type="button" id="v7Full" data-zh="全屏">Fullscreen</button><button type="button" id="v7Reset" data-zh="重置">Reset</button><button type="button" id="v7Photo" data-zh="摄影模式">Photo mode</button><button type="button" id="v7Help" data-zh="快捷键">Keys</button></div>
+    <div class="hd-walk-panel" id="hdWalkPanel"><button type="button" id="v8First" data-zh="第一人称">First person</button><button type="button" id="v8Third" data-zh="第三人称">Third person</button><button type="button" id="v8Exit" data-zh="退出漫游">Exit walk</button></div>
+    <h4><span data-zh="画质">Graphics</span></h4><div class="quality-strip choice-grid"><button type="button" id="quality-auto" data-zh="自动">Auto</button><button type="button" id="quality-high" data-zh="高画质">High detail</button><button type="button" id="quality-performance" data-zh="性能">Performance</button><button type="button" id="quality-photo" data-zh="4K 摄影">Photo 4K</button></div>
+    <h4><span data-zh="环境声音">Soundscape</span></h4><label class="audio-line"><span data-zh="音量">Volume</span><input type="range" id="soundVolume" min="0" max="100" value="65"></label><label class="audio-line"><input id="soundCaptions" type="checkbox"><span data-zh="环境声音字幕">Sound captions</span></label>
+    <h4><span data-zh="场景图层">Layers</span></h4><div class="drawer-layers choice-grid"><button type="button" class="switch" data-layer="sensors" data-zh="传感器">Sensors</button><button type="button" class="switch" data-layer="robotics" data-zh="机器人">Robotics</button><button type="button" class="switch" data-layer="compute" data-zh="边缘计算">Edge compute</button><button type="button" class="switch" data-layer="network" data-zh="网络">Network</button><button type="button" class="switch" data-layer="actuators" data-zh="执行器">Actuators</button><button type="button" class="switch" data-layer="irrigation" data-zh="灌溉">Irrigation</button><button type="button" class="switch" data-layer="waterloop" data-zh="水循环">Water loop</button><button type="button" id="dataOverlay" data-zh="风险叠加">Risk overlay</button><button type="button" id="labelSwitch" data-zh="场景标注">Labels</button></div></section>
+    </div>
+  </aside>
+  <div id="hdJoystick" class="hd-joystick" aria-hidden="true"><div class="hd-joystick-knob"></div></div>
+  <button type="button" id="v7ExitPhoto" data-zh="退出摄影 · H">Exit photo · H</button>
+  <div id="hd-toast" role="status"></div>
+  <dialog id="hdHelp"><h2 data-zh="探索 Trusted Garden">Explore Trusted Garden</h2><p data-zh="用 WASD 或虚拟摇杆移动，拖动转头，按住 Shift 奔跑，V 切换视角。">Walk with WASD or the touch stick. Drag to look, hold Shift to run and press V to change perspective.</p><p data-zh="鸟瞰时拖动旋转、滚轮缩放。1–8 切换视点，T 导览，G 漫游，H 摄影，S 保存照片。">In orbit, drag to rotate and scroll to zoom. Press 1–8 for viewpoints, T to tour, G to walk, H for photo mode or S to save a picture.</p><p data-zh="在田野手册中切换天气、打开科研终端或继续巡检。">Use the field guide to change weather, open a research station or resume your inspection.</p><button type="button" id="v7HelpClose" data-zh="关闭">Close</button></dialog>
+</main></body></html>

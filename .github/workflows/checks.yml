@@ -1,0 +1,65 @@
+name: Browser checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Unit tests and build
+        run: npm ci && npm test && npm run build
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+      - name: Serve production build
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4175 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:4175/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Interaction regression (software rendering)
+        env:
+          SOFTWARE_RENDERING: '1'
+          EVIDENCE_DIR: evidence/ci
+        run: node tools/verify-hd.mjs http://127.0.0.1:4175/
+      - name: Research stations and persisted inspection
+        env:
+          SOFTWARE_RENDERING: '1'
+          EVIDENCE_DIR: evidence/ci/stations
+        run: node tools/verify-stations.mjs http://127.0.0.1:4175/
+      - name: Touch controls
+        env:
+          SOFTWARE_RENDERING: '1'
+          EVIDENCE_DIR: evidence/ci/mobile
+        run: node tools/verify-mobile.mjs 'http://127.0.0.1:4175/?quality=performance&textureBudgetMB=8'
+      - name: Document pages
+        env:
+          SOFTWARE_RENDERING: '1'
+          EVIDENCE_DIR: evidence/ci/pages
+        run: node tools/verify-pages.mjs http://127.0.0.1:4175/ --documents-only
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: evidence/ci
+          if-no-files-found: ignore
+# Frame-time benchmarks stay local: CI runs on software rendering and cannot
+# represent GPU performance. Record benchmarks in docs/hd-verification.md.

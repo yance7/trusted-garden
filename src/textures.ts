@@ -1,10 +1,12 @@
 import * as T from 'three';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {readAsset} from './network';
+import {estimateMipmapBytes, texturePriority} from './delivery-policy';
+import {localized as t} from './locale';
 
 export interface DeliveryMap {source:string;preview:string;compressed:string;width:number;height:number;previewBytes:number;bytes:number}
 export interface DeliveryManifest {revision:string;textures:DeliveryMap[]}
-export interface TextureStatus {status:'waiting'|'loading'|'complete'|'retry'|'compatible';completed:number;total:number;compressed:number;uploadedBytes:number}
+export interface TextureStatus {status:'waiting'|'loading'|'complete'|'retry'|'compatible'|'budget';completed:number;total:number;compressed:number;uploadedBytes:number;budgetBytes:number}
 
 export async function preparePreviews(manifest:DeliveryManifest,url:(path:string)=>string,onProgress:(completed:number)=>void) {
   const blobs=new Map<string,string>();let completed=0;
@@ -23,15 +25,23 @@ export class TextureDelivery {
   private tasks:{map:DeliveryMap;targets:{material:T.MeshStandardMaterial;slot:typeof slots[number];previous:T.Texture}[];done:boolean}[];
   private stopDecoder:(()=>void)|undefined;private abort=new AbortController();
   private notify:((status:TextureStatus)=>void)|undefined;
-  constructor(private renderer:T.WebGLRenderer,root:T.Object3D,manifest:DeliveryManifest,private url:(path:string)=>string){
+  private budgetBytes:number;private view='';
+  constructor(private renderer:T.WebGLRenderer,root:T.Object3D,manifest:DeliveryManifest,private url:(path:string)=>string,options:{budgetBytes?:number}={}){
+    this.budgetBytes=options.budgetBytes??512*1024*1024;
     this.tasks=manifest.textures.map(map=>({map,targets:[],done:false}));
     root.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const material of(Array.isArray(o.material)?o.material:[o.material])){
       if(!(material instanceof T.MeshStandardMaterial))continue;
       for(const slot of slots){const texture=material[slot];if(!texture)continue;const task=this.tasks.find(t=>texture.name===t.map.source);if(task&&!task.targets.some(t=>t.material===material&&t.slot===slot))task.targets.push({material,slot,previous:texture});}
     }});
     this.tasks=this.tasks.filter(t=>t.targets.length);
-    this.state={status:'waiting',completed:0,total:this.tasks.length,compressed:0,uploadedBytes:0};
+    this.state={status:'waiting',completed:0,total:this.tasks.length,compressed:0,uploadedBytes:0,budgetBytes:this.budgetBytes};
   }
+  prioritize(view:string){
+    if(view===this.view)return;
+    this.view=view;
+    this.tasks.sort((a,b)=>texturePriority(view,a.map.source)-texturePriority(view,b.map.source));
+  }
+  continueDetail(){if(this.disposed||this.running)return;this.budgetBytes+=128*1024*1024;this.state.budgetBytes=this.budgetBytes;void this.start();}
   onChange(notify:(status:TextureStatus)=>void){this.notify=notify;notify({...this.state});}
   private report(){this.notify?.({...this.state});}
   async start(){
@@ -48,17 +58,26 @@ export class TextureDelivery {
       let timer:ReturnType<typeof setTimeout>;
       return Promise.race([promise,new Promise<never>((_,reject)=>{timer=setTimeout(()=>{release();reject(new Error('Detail preparation timed out'));},ms);})]).finally(()=>clearTimeout(timer!));
     };
-    // Give foliage and water fine detail first. Keep only one decoded upload in flight.
-    const order=['leaf','metal','water','soil','wood','concrete','bark'];
-    const queue=[...this.tasks].sort((a,b)=>order.indexOf(a.map.source.split('/').pop()!.split('-')[0])-order.indexOf(b.map.source.split('/').pop()!.split('-')[0]));
+    // Nearby families first; re-sorted by prioritize() whenever the viewpoint changes.
+    this.tasks.sort((a,b)=>texturePriority(this.view||'overview',a.map.source)-texturePriority(this.view||'overview',b.map.source));
     let failed=false;
     try{await bounded(loader.init(),15000);}catch{release();this.running=false;if(!this.disposed){this.state.status='retry';this.report();}return;}
-    for(const task of queue){
-      if(task.done||this.disposed)continue;
+    const attempted=new Set<typeof this.tasks[number]>();
+    let prefetch:{task:TextureDelivery['tasks'][number];bytes:Promise<ArrayBuffer>}|undefined;
+    for(;;){
+      if(this.disposed)break;
+      const task=this.tasks.find(t=>!t.done&&!attempted.has(t));
+      if(!task)break;
+      attempted.add(task);
+      if(this.state.uploadedBytes>0&&this.state.uploadedBytes+estimateMipmapBytes(task.map)>this.budgetBytes){this.state.status='budget';this.report();break;}
       let decoding=false;
       try{
-        const bytes=await readAsset(this.url(task.map.compressed),{timeoutMs:15000,retries:1,signal:this.abort.signal});
+        const bytes=await(prefetch?.task===task?prefetch.bytes:readAsset(this.url(task.map.compressed),{timeoutMs:15000,retries:1,signal:this.abort.signal}));
+        prefetch=undefined;
         if(this.disposed)break;
+        // Download the next map while this one decodes; a re-sort by prioritize() may discard it.
+        const next=this.tasks.find(t=>!t.done&&!attempted.has(t));
+        if(next){const bytesPromise=readAsset(this.url(next.map.compressed),{timeoutMs:15000,retries:1,signal:this.abort.signal});bytesPromise.catch(()=>{});prefetch={task:next,bytes:bytesPromise};}
         decoding=true;
         const texture=await bounded(new Promise<T.CompressedTexture>((resolve,reject)=>loader.parse(bytes,resolve,reject)),30000);
         if(this.disposed){texture.dispose();break;}
@@ -76,7 +95,7 @@ export class TextureDelivery {
       }catch{failed=true;if(decoding){release();break;}}
     }
     release();this.running=false;
-    if(!this.disposed){if(this.state.status!=='compatible')this.state.status=failed?'retry':'complete';this.report();}
+    if(!this.disposed){if(!['compatible','budget'].includes(this.state.status))this.state.status=failed?'retry':'complete';this.report();}
   }
   dispose(){this.disposed=true;this.abort.abort();this.stopDecoder?.();}
 }
@@ -84,11 +103,19 @@ export class TextureDelivery {
 export function showTextureStatus(delivery:TextureDelivery){
   const container=document.createElement('div');container.id='hdTextureStatus';container.setAttribute('role','status');container.setAttribute('aria-live','polite');
   document.querySelector('.quality-strip')!.after(container);
-  delivery.onChange(state=>{
+  const paint = (state: TextureStatus) => {
     container.replaceChildren();
     const text=document.createElement('span');
-    text.textContent=state.status==='complete'?'4K detail ready':state.status==='compatible'?'Compatibility textures':state.status==='retry'?'Farm ready · detail download paused':`Enhancing 4K detail · ${state.completed} / ${state.total}`;
+    const used = Math.round(state.uploadedBytes / 1048576);
+    text.textContent = state.status === 'complete' ? t('4K detail ready','4K 细节就绪')
+      : state.status === 'compatible' ? t('Compatibility textures','兼容材质')
+      : state.status === 'budget' ? t(`Detail paused · ${used} MiB used`,`已占用 ${used} MiB · 细节加载暂停`)
+      : state.status === 'retry' ? t('Farm ready · detail download paused','农场已就绪 · 细节下载暂停')
+      : t('Enhancing 4K detail','载入 4K 细节') + ` · ${state.completed} / ${state.total}`;
     container.append(text);
-    if(state.status==='retry'){const button=document.createElement('button');button.id='hdTextureRetry';button.textContent='Retry detail';button.onclick=()=>void delivery.start();container.append(button);}
-  });
+    if(state.status==='retry'){const button=document.createElement('button');button.id='hdTextureRetry';button.textContent=t('Retry detail','重新下载细节');button.onclick=()=>void delivery.start();container.append(button);}
+    if(state.status==='budget'){const button=document.createElement('button');button.id='hdTextureContinue';button.textContent=t('Continue detail','继续加载细节');button.onclick=()=>delivery.continueDetail();container.append(button);}
+  };
+  delivery.onChange(paint);
+  window.addEventListener('garden:language',()=>paint(delivery.state));
 }

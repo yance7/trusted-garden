@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core';
+import {chromium,launchOptions} from './browser.mjs';
 import {mkdirSync} from 'node:fs';
 
 const base = process.argv[2] || 'http://127.0.0.1:4175/';
@@ -18,11 +18,7 @@ const shots = [
   ['ground', 'entrance',{zoom: 18, orbit: [40, -80]}],
 ];
 
-const browser = await chromium.launch({
-  executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox'],
-  ...(process.env.BROWSER_PROXY ? {proxy: {server: process.env.BROWSER_PROXY}} : {})
-});
+const browser = await chromium.launch(launchOptions);
 try {
   const page = await browser.newPage({viewport: {width: 1600, height: 1000}});
   const errors = [];
@@ -31,6 +27,7 @@ try {
   await page.goto(base, {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => window.__garden?.ready, null, {timeout: 180000});
   await page.click('#enterBtn');
+  if(await page.locator('#guideToggle').count()) await page.click('#guideToggle');
   await page.click('#v7Photo');           // hide chrome so only the model is judged
   await page.waitForFunction(() => window.__garden.stats().textureDelivery.status === 'complete', null, {timeout: 300000})
     .catch(() => console.log('note: native textures still upgrading'));

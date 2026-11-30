@@ -1,46 +1,49 @@
-# Trusted Garden — V0.8 HD
+# Trusted Garden
 
-在原 V0.8 农场布局与交互基础上升级的高清三维参考农场：物理材质、原生 4K 表面贴图、更精细的曲面与硬表面、单株叶簇玉米与草皮、曲面草叶、骨骼人物和模拟控制屏。
+一座约 1,180 平方米的中英双语三维科研农场。雨后从栈道进入，沿玉米试验田和浅水稻床步行，到鱼池听水泵，再到控制室查看设备和样本。可以自由探索、拍照，或从首页开始一轮可续接的科研巡检。
 
-> 界面中的运行读数均为模拟值，不代表真实传感器、设备健康度或实际控制命令。
+[进入农场](https://trusted-garden.yance.me/) · [研究故事](https://trusted-garden.yance.me/story.html) · [前往鱼眼样本台](https://trusted-garden.yance.me/index.html?station=vision)
 
-## 本地使用
+![池边栈道望向鱼菜共生温室，取自实际三维场景](public/field-guide/pond.webp)
 
-```powershell
+## 本地运行
+
+使用 Node.js 22 或更新版本。在仓库根目录运行以下命令，然后打开终端给出的地址。
+
+```sh
 npm ci
 npm run dev
 ```
 
-按终端显示的地址打开。新版本由页面、模型与材质资源组成，使用 HTTP 预览；不能双击单个 HTML 代替预览服务。
-
-```powershell
+```sh
 npm test
 npm run build
 npm run preview
 ```
 
-`npm run build` 从已提交的材质和原版模型生成高清模型，再检查类型并构建 `dist/`，无需下载外部运行资源或安装 Blender。重新制作材质需要 Python、Pillow、NumPy；见 [资产说明](docs/hd-assets.md)。
+生产构建从仓库内的材质和源模型生成场景与骨骼人物，运行 TypeScript 检查并输出五个 HTML 入口到 `dist/`。网站的模型、解码器、音频、天空、样本及图像全部同源提供。现有 GitHub Actions 在推送到 `main` 后构建并发布。[部署说明](DEPLOYMENT.md)
 
-## 操作
+## 游玩
 
-拖拽旋转、滚轮缩放、右键平移；`1–8` 切换视点，`T` 导览，`W` 切换天气，`G` 进入漫游，`WASD` 移动，`Shift` 奔跑，`V` 切换第一 / 第三人称。漫游中拖拽转头，双击锁定鼠标，`Esc` 退出。`S` 截图、`H` 隐藏界面拍照、`Y` 日晷、`?` 快捷键。
+- 首页的“进入农场”从栈道开始第一人称漫游。“开始巡检”打开科研路线。使用 WASD 或方向键步行，Shift 奔跑，拖动转头，V 切换第一和第三人称。手机使用左下摇杆和右侧拖动。
+- 靠近设备可按 E 或点击提示。在田间比较处理组、到池边检查声音和鱼群画面、沿温室水路检查回流，再到采后样本台对照原图与 Grad-CAM。在主控台选择执行或暂缓，最后签署记录。
+- M 打开田野手册，里面有地图、八个视点、设备入口、摄影机位、天气、画质、音量和声音字幕。G 切换步行与环绕，H 收起界面拍照。1920 × 1080 全屏浏览器使用 Photo 4K 档可导出 3840 × 2160 PNG。
+- 首次界面跟随浏览器语言。手动选择、声音设置与巡检记录保存在当前浏览器，设备和田野笔记共读同一组记录。说明页独立加载，可在场景载入期间直接阅读。
+- 兼容 `?view=pond&scenario=oxygen` 和 `?region=plotC`。设备深链使用 `?station=soil`、`crop`、`pond`、`aquaponics`、`vision`、`control` 或 `log`。可附加 `lang=zh` 或 `lang=en`。
 
-High detail 为完整材质与接触阴影；Performance 降低输出和阴影分辨率、关闭 GTAO 环境光遮蔽，保留几何与原生材质；Photo HD 提高输出像素上限。网页先用轻量预览材质进入完整模型，再后台补齐原生 4K 细节，天气面板下方显示进度；细节下载失败可重试，不影响继续浏览。画质仍受设备支持的分辨率与内存约束。
+## 场景与数据
 
-## 结构与交付
+Three.js / WebGL 2 渲染地平线、作物、水面与建筑。植被、湿木与泥土共享天气状态。水面按雨滴、鱼群、泵和岸线叠加不同扰动。Rapier 在固定时间步推进角色移动，落脚声按足下材质触发。Auto 档根据实际帧间隔调整内部渲染分辨率，材质从轻量预览渐进升级为 KTX2 细节贴图，可在手册中重试。弱设备可以单独访问四个文档页面。
 
-网站已分为独立页面：首页 `index.html` 为交互 3D 农场；`story.html`、`design.html`、`architecture.html` 和 `notes.html` 分别承载项目介绍、设计依据、系统架构和模拟田野笔记。全部页面共用一套纸质暖白 + 近黑墨色 + 陶土强调色的设计令牌与两层页头。说明页独立加载，不下载 Three.js、模型或材质。首页的 Live controls 保留天气、图层与场景操作，顶部导航用于真正跳转页面；视点与场景通过 URL 连接田野笔记和 3D 农场。
+灌溉、水质、鱼塘声像教学片段及资源代价使用模拟数据。鱼眼工作台使用 Ce Yan 的 MFED v2 三个采后样本，叠图由原作者的 FishFreshNetV1 权重离线计算。每张原图的来源、类别、校验值和可视化方法见[研究素材记录](public/research/provenance.json)。[原始数据集](https://data.mendeley.com/datasets/67nmx3mhwh/2) · [FishFreshNetV1](https://github.com/yance7/FishFreshNetV1)
 
-- `src/`：渲染、天气、界面、相机、碰撞与人物动画。
-- `src/pages/` 与 `src/styles/`：页面导航、田野笔记和独立样式；`tools/site/navigation.ts` 在构建时生成共享导航。
-- `tools/assets/`：资产读取、模型增强、材质制作与导出工具。
-- `public/assets/`：网站实际使用的模型、材质、对象清单和来源记录。
-- `tests/`：资产与状态契约；`tools/verify-hd.mjs`：真实浏览器交互回归。
-- `v0.8/`：原版交付与高清生成流程的源模型，不是新版网站入口。
-- `dist/`：生成的网站，GitHub Actions 发布此目录。
+清晨的实拍天空使用 Greg Zaal 的 CC0 全景 Spruit Sunrise。四个说明页的农场照片直接取自当前三维场景。[天空和取景来源](public/field-guide/sources.json) · [其他模型与材质来源](docs/hd-assets.md)
 
-高清静态模型为 `public/assets/trusted-garden-v0.8-hd.glb`，骨骼人物为 `researcher-v0.8-hd.glb`。复制 / 下载静态模型时必须保留同目录的 `textures/`；模型包含网格压缩，查看器需支持 Meshopt、WebP 和 glTF 物理材质。
+## 开发与验证
 
-网站仍使用 [GitHub 仓库](https://github.com/yance7/trusted-garden) 和 GitHub Actions / Pages。生产域名为 [trusted-garden.yance.me](https://trusted-garden.yance.me/)。开发分支上的改造不会自动更新线上，见 [部署说明](DEPLOYMENT.md)。
+- `src/` 包含场景、物理、声音、设备屏幕、语言和巡检逻辑。`src/pages/` 是独立说明页的入口。
+- `public/assets/` 存放模型及其外部材质。`public/research/` 和 `public/field-guide/` 存放科研样本、声像片段及文档图片。
+- `tools/assets/` 生成可复现的 GLB。`v0.8/` 保留原版交付物和源模型。
+- `tests/` 运行状态、资源和物理契约测试。`tools/verify-*.mjs` 在真实浏览器中检查交互、移动触控、音频、屏幕和资源恢复。`tools/benchmark-exploration.mjs` 测量实际渲染帧间隔。运行 `node tools/capture-exploration.mjs http://127.0.0.1:4173/ --guide-images` 可从本地生产预览重新生成摄影图。
 
-设计、实施和验证分别见 [设计方案](docs/superpowers/specs/2026-10-29-v08-visual-quality-design.md)、[实施计划](docs/superpowers/plans/2026-10-29-v08-hd.md)、[验证记录](docs/hd-verification.md)。
+[验证记录](docs/hd-verification.md) · [GitHub 仓库](https://github.com/yance7/trusted-garden)

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 const root=resolve('dist'),port=Number(process.env.PORT||4175);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.glb':'model/gltf-binary'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.glb':'model/gltf-binary','.wav':'audio/wav','.ktx2':'image/ktx2','.wasm':'application/wasm'};
 createServer((request,response)=>{
  try{
   const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname).replace(/^\/trusted-garden(?=\/|$)/,'');

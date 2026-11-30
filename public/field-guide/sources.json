@@ -1,0 +1,13 @@
+{
+  "photographs": "The farm plates are in-engine renders of this project. Regenerate with tools/capture-exploration.mjs --guide-images.",
+  "sky": {
+    "file": "sky-sunrise.webp",
+    "title": "Spruit Sunrise",
+    "author": "Greg Zaal",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/spruit_sunrise",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/spruit_sunrise_4k.hdr",
+    "sourceSHA256": "b5654f184ffa7f6e4f08d6ac5c59b46556f384dfdc2c9e8f3b982c8f4aff5b46",
+    "edits": "Retained the full 4096 × 2048 panorama. Filmic tone mapping, reduced detail below the horizon, sRGB WebP."
+  }
+}

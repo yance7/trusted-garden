@@ -12,7 +12,7 @@ try {
   await page.goto(target);
   await page.waitForFunction(() => window.__garden?.ready, null, {timeout: 180000});
   await page.click('#enterBtn');
-  await page.keyboard.press('g');
+  if (!await page.evaluate(()=>window.__garden.getState().walkMode)) await page.keyboard.press('g');
   await page.waitForTimeout(1200);
   const samples = await page.evaluate(async secs => {
     const values = [];

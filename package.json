@@ -14,6 +14,7 @@
     "verify": "node tools/verify-hd.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.12.0",
     "three": "0.186.1"
   },
   "devDependencies": {

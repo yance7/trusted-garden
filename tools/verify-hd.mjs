@@ -1,19 +1,20 @@
-import { chromium } from 'playwright-core';
+import { chromium, launchOptions } from './browser.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const target = process.argv[2] || 'http://127.0.0.1:4173/';
 const out = process.env.EVIDENCE_DIR || 'evidence'; mkdirSync(out, { recursive: true });
-const args = process.env.SOFTWARE_RENDERING ? ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] : ['--use-angle=d3d11','--ignore-gpu-blocklist','--disable-gpu-sandbox','--no-sandbox'];
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args, headless: true, ...(process.env.BROWSER_PROXY ? { proxy: { server: process.env.BROWSER_PROXY } } : {}) });
+const browser = await chromium.launch(launchOptions);
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const viewport = process.env.SOFTWARE_RENDERING ? {width:960,height:540} : {width:1440,height:900};
+  const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(target.startsWith('http') ? target : pathToFileURL(target).href, { timeout: 120000, waitUntil: 'load' });
   await page.waitForFunction(() => window.__garden?.ready, null, { timeout: 120000 });
   await page.click('#enterBtn');
+  await page.click('#guideToggle');
   await page.waitForTimeout(1200);
   const state = () => page.evaluate(() => window.__garden.getState());
   const steps = [];
@@ -49,6 +50,7 @@ try {
   await page.click('#v7Photo');assert.equal((await state()).photo,true);await page.click('#v7ExitPhoto');assert.equal((await state()).photo,false);steps.push('photo mode');
   const downloadPromise=page.waitForEvent('download');await page.click('#v7Shot');const download=await downloadPromise;assert.match(download.suggestedFilename(),/\.png$/);await download.saveAs(`${out}/snapshot.png`);steps.push('actual PNG snapshot download');
   await page.click('#v8Walk'); assert.equal((await state()).walkMode, true);
+  await page.click('#v8Third'); await page.click('#guideClose');
   const before = await state(); await page.keyboard.down('w'); await page.waitForTimeout(700); await page.keyboard.up('w');
   assert.equal((await state()).weather, before.weather);
   const afterMove=await state();assert.ok(Math.hypot(afterMove.position[0]-before.position[0],afterMove.position[2]-before.position[2])>.1);
@@ -56,7 +58,7 @@ try {
   await page.waitForFunction(()=>window.__garden.stats().headVisible===false);
   assert.equal((await page.evaluate(() => window.__garden.stats())).headVisible, false);
   await page.keyboard.press('g'); assert.equal((await state()).walkMode, false); steps.push('walk and first-person shortcut priority');
-  await page.click('[data-view="overview"]'); await page.waitForTimeout(1600);
+  await page.click('#guideToggle'); await page.click('[data-view="overview"]'); await page.click('#guideClose'); await page.waitForTimeout(1600);
   await page.screenshot({ path: `${out}/hd-overview.png` });
   const stats = await page.evaluate(() => window.__garden.stats());
   assert.ok(stats.triangles > 0); assert.ok(stats.meshes > 0); assert.deepEqual(errors, []);

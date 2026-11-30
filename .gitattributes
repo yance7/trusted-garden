@@ -12,3 +12,4 @@
 *.webp binary
 *.ktx2 binary
 *.wasm binary
+*.wav binary

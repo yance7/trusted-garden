@@ -8,8 +8,8 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 globalThis.FileReader = class {
   readAsArrayBuffer(blob) { blob.arrayBuffer().then(buffer => { this.result = buffer; this.onloadend?.(); }); }
 };
-const { root } = createTechnician();
-const buffer = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: false });
+const { root, clips } = createTechnician();
+const buffer = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: false, animations: clips });
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const document = await io.readBinary(new Uint8Array(buffer)); await document.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));

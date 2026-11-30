@@ -1,19 +1,29 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<meta name="description" content="Read the reference conditions, intervention scenarios and example records alongside the spatial model. All values shown here are simulated.">
-<title>Field notes — Trusted Garden</title>
+<meta name="description" content="Compare the simulated reference conditions with the actions recorded during your own inspection. Select a location to open its record or return to the corresponding point in the farm.">
+<title data-zh="田野笔记 · Trusted Garden">Field notes — Trusted Garden</title>
 <script type="module" src="/src/pages/notes.ts"></script>
-</head><body class="document-page">
+</head><body class="field-document notes-page">
 <!-- site-header:notes -->
-<main id="main" class="document-main" tabindex="-1">
-<header class="page-hero"><p class="page-number">04 / Field notes</p><h1>Field notes.</h1><p class="lead">Read the reference conditions, intervention scenarios and example records alongside the spatial model. All values shown here are simulated.</p></header>
-<div class="document-layout">
-<aside class="page-rail"><div class="rail-card"><p class="rail-title"><span class="glyph" aria-hidden="true">&#9671;</span>Choose an example</p><div class="notes-filters"><label>Farm area<select id="notesRegion" disabled><option value="overview">Master plan</option><option value="compute">Computational field layer</option><option value="plotA">Plot A · Control</option><option value="plotB">Plot B · COS</option><option value="plotC">Plot C · Low input</option><option value="pond">Fish pond</option><option value="aqua">Aquaponics greenhouse</option><option value="control">Control pavilion</option></select></label><label>Simulated scenario<select id="notesScenario" disabled><option value="normal">Normal operation</option><option value="drought">High evapotranspiration</option><option value="oxygen">Low dissolved oxygen</option><option value="nutrient">Nutrient watch</option></select></label></div><p class="rail-note">The selection updates the record below and the link into the matching 3D view.</p></div><a class="back-link" id="notesFarmLink" data-page-link="farm" href="./index.html">View this area in the 3D farm <span aria-hidden="true">&#8594;</span></a><div class="rail-card"><p class="rail-title"><span class="glyph" aria-hidden="true">&#10023;</span>Scope of this study</p><p class="simulation-note">Trusted Garden is a conceptual reference farm. Operating readings, intervention examples and evidence trails are simulated; they do not describe a connected physical installation.</p></div></aside>
-<article class="document-content" aria-label="Field notes">
-<noscript><p>Showing the default reference example. Enable JavaScript to select another area or scenario.</p></noscript>
-<div class="card-grid"><section class="doc-card featured"><div class="card-head"><span><span class="glyph" aria-hidden="true">&#9671;</span><span id="notesType">Site / reference implementation</span></span><span>Reference record</span></div><h2 id="notesTitle">Master plan</h2><p class="notes-desc" id="notesDesc">A compact reference farm that makes agricultural experimentation, aquatic sensing, water circulation and human oversight visible in one spatial system.</p><div class="notes-metrics" id="notesMetrics"><div class="note-metric"><span>Footprint</span><b>&#8776;1,180 m&#178;</b><small>conceptual site study</small></div><div class="note-metric"><span>Data streams</span><b>14</b><small>soil / weather / water / vision</small></div><div class="note-metric"><span>Low-risk automation</span><b>82%</b><small>simulated operating policy</small></div><div class="note-metric"><span>Replication index</span><b>0.91</b><small>modular interfaces + shared schema</small></div></div></section><section class="doc-card"><div class="card-head"><span><span class="glyph" aria-hidden="true">&#9671;</span>Policy gate</span><span>Intervention</span></div><h2>Control action</h2><div class="note-decision" id="notesDecision"><span class="tag">routine</span><span class="tag">human-supervised</span><br><strong>No high-impact intervention.</strong> The current state remains inside operating bands.</div></section><section class="doc-card"><div class="card-head"><span><span class="glyph" aria-hidden="true">&#9671;</span>Trust trace</span><span>Evidence</span></div><h2>Example evidence trail</h2><ol class="note-trace" id="notesTrace"><li><time>08:10</time><div><b>Verify</b> &#183; Plot C response returned to target band</div></li><li><time>06:30</time><div><b>Act</b> &#183; Drip irrigation executed</div></li><li><time>05:44</time><div><b>Decide</b> &#183; Water-balance trigger crossed</div></li></ol></section></div></article></div></main>
-<footer class="document-footer"><a data-page-link="farm" href="./index.html">Trusted Garden / Reference Farm 001</a><span>V0.8 HD · Research-informed design study</span></footer>
+<main class="document-main" id="main" tabindex="-1">
+<header class="doc-mast"><p class="doc-kicker" data-zh="田野笔记">Field notes</p><h1 data-zh="田野笔记">Field notes</h1><p class="lead" data-zh="对照模拟参考条件与你在巡检中的实际选择。可以切换地点阅读记录，也可以从这里回到对应的设备。">Compare the simulated reference conditions with the actions recorded during your own inspection. Select a location to open its record or return to the corresponding point in the farm.</p></header>
+<article class="field-article">
+<div class="notes-workbench"><aside class="note-select"><h2 data-zh="选择记录">Find a record</h2><label><span data-zh="地点">Location</span><select id="notesRegion" disabled><option value="overview" data-zh="农场总览">Master plan</option>
+<option value="compute" data-zh="田间网关">Field gateway</option>
+<option value="plotA" data-zh="A 区 · 对照">Plot A · Control</option>
+<option value="plotB" data-zh="B 区 · 壳寡糖">Plot B · COS</option>
+<option value="plotC" data-zh="C 区 · 低投入">Plot C · Low input</option>
+<option value="pond" data-zh="养殖池">Fish pond</option>
+<option value="aqua" data-zh="鱼菜共生">Aquaponics</option>
+<option value="control" data-zh="控制室">Control pavilion</option></select></label><label><span data-zh="模拟情景">Simulated scenario</span><select id="notesScenario" disabled><option value="normal" data-zh="正常运行">Normal operation</option>
+<option value="drought" data-zh="高蒸散">High evapotranspiration</option>
+<option value="oxygen" data-zh="低溶解氧">Low oxygen</option>
+<option value="nutrient" data-zh="养分观察">Nutrient watch</option></select></label><a id="notesFarmLink" class="field-link" href="./index.html"><span data-zh="回到现场">Return to this place</span> ↗</a></aside>
+<div><section class="journal-section"><p class="doc-kicker" id="notesType" data-zh="场地参考">Site reference</p><h2 id="notesTitle" data-zh="农场总览">Master plan</h2><p id="notesDesc" data-zh="在同一处查看土壤、水质和人工决策的模拟记录。">A reference record brings soil, water quality and human decisions into the same field of view.</p><div id="notesMetrics" class="notes-metrics"></div><h3 data-zh="控制操作">Control action</h3><div id="notesDecision" class="note-decision"><span data-zh="干预前请先复核运行范围。">Review the operating band before intervening.</span></div><h3 data-zh="示例追溯记录">Example evidence trail</h3><ol id="notesTrace" class="note-trace"><li>08:10 · <span data-zh="灌溉后已验证根区响应。">Root-zone response verified after the irrigation cycle.</span></li></ol></section>
+<section class="journal-section"><h2 data-zh="本次巡检">Your inspection</h2><div id="sessionNotes" aria-live="polite"></div></section></div></div>
+</article></main>
+<footer class="document-footer"><a href="./index.html" data-page-link="farm">Trusted Garden</a><span data-zh="参考农场 · 运行状态为模拟数据">Reference farm · Simulated operations</span></footer>
 </body></html>

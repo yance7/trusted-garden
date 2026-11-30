@@ -1,6 +1,6 @@
-export type Quality = 'high' | 'performance' | 'photo';
+export type Quality = 'auto' | 'high' | 'performance' | 'photo';
 export interface AppState { view: string; weather: string; quality: Quality; day: number; time: number; scenario: string; layers: Record<string, boolean>; walkMode: boolean; person: 'first' | 'third'; tour: boolean; cinematic: boolean; photo: boolean; labels: boolean; overlay: boolean; sundial: boolean; mode:'spatial'|'systems'|'flow' }
-export function createState(): AppState { return { view: 'overview', weather: 'clear', quality: 'high', day: 46, time: .44, scenario: 'normal', layers: { base: true, crop: true, compute: true, network: true, water: true, sensors:true, robotics:true, actuators:true, irrigation:true, waterloop:true }, walkMode: false, person: 'third', tour: false, cinematic: false, photo: false, labels: true, overlay: false, sundial: false, mode:'spatial' }; }
+export function createState(): AppState { return { view: 'overview', weather: 'clear', quality: 'auto', day: 46, time: .44, scenario: 'normal', layers: { base: true, crop: true, compute: true, network: true, water: true, sensors:true, robotics:true, actuators:true, irrigation:true, waterloop:true }, walkMode: false, person: 'third', tour: false, cinematic: false, photo: false, labels: true, overlay: false, sundial: false, mode:'spatial' }; }
 export interface Obstacle { min: number[]; max: number[]; name?: string }
 export function createCollision(boxes: Obstacle[]) {
   const obstacles = boxes.filter(b => b.min[1] < .7 && b.max[1] > .85);

@@ -2,7 +2,11 @@
 
 本目录保留当前版本的开发工具。V0.6 / V0.7 的交付目录、V0.7 增强层及旧版截图已移除。
 
-## 网站发布目录
+## 本次探索版
+
+从仓库根目录使用 `npm run build` 生成可发布到 GitHub Pages 的五个网页及完整资源。`npm run preview` 启动本地生产预览。下方的原版单页工具用于复现历史交付。
+
+## 原版 V0.8 静态单页
 
 在项目根目录运行：
 
@@ -59,3 +63,22 @@ node v8regress.mjs ../../v0.8/trusted-garden-v0.8-showcase.html
 ## screenshots/v0.8/
 
 保留 V0.8 的本地迭代截图作为参考；它们不代表当前提交已重新验证。截图与运行输出不提交 Git，也不发布到网站。
+
+## 当前版本浏览器验证
+
+根目录的 `verify-*.mjs` 用于当前 Vite 站点；`tools/browser.mjs` 统一启动参数：默认使用本机 Chrome，也可用 `CHROME_PATH` 指定其他 Chromium；CI 使用 `npx playwright-core install chromium` 下载的浏览器，设置 `SOFTWARE_RENDERING=1` 走 SwiftShader。
+
+| 脚本 | 用途 |
+|---|---|
+| `verify-hd.mjs` | 八视点、天气、画质、图层、导览、漫游、截图与失败恢复 |
+| `verify-pages.mjs` `verify-viewport.mjs` | 文档页、URL 往返与 1440/390/360/320 布局 |
+| `verify-adaptive.mjs` | Auto 降档与手动档不降档 |
+| `verify-a11y.mjs` | reduced-motion、焦点移交、键盘环绕与 Escape 回焦 |
+| `verify-mobile.mjs` | 真实触屏输入、角色停步、手册与采样 |
+| `verify-stations.mjs` | 最终 WebGL 像素中的七块设备屏、E 键就近操作、续接与签署、中英笔记 |
+| `verify-soundscape.mjs` | 位置、室内外声音、事件、静音和完整双声道采集 |
+| `capture-exploration.mjs` | 生成九张 4K 游戏摄影，`--guide-images` 同步文档图片 |
+| `benchmark-exploration.mjs` | 生产构建下载量、三轮 1080p 真实绘制帧和触屏视口 |
+| `verify-delivery.mjs` | 视点优先队列与显存预算暂停 / 继续 |
+| `verify-loading.mjs` `verify-texture-recovery.mjs` | 停滞入口、单张失败重试与解码器失败恢复 |
+| `benchmark-hd.mjs` | 八视点帧时基准（仅本机，参考 `docs/hd-verification.md`） |

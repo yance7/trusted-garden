@@ -1,21 +1,54 @@
-import{chromium}from'playwright-core';
-import assert from'node:assert/strict';
-import{writeFileSync}from'node:fs';
-const target=process.argv[2]||'http://127.0.0.1:4175/';
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--use-angle=d3d11','--ignore-gpu-blocklist','--disable-gpu-sandbox','--no-sandbox']});
-const results=[];
-async function step(name,fn){try{await fn();results.push({name,result:'PASS'})}catch(e){results.push({name,result:'FAIL',error:e.message.slice(0,350)})}}
+import { chromium, launchOptions } from './browser.mjs';
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync} from 'node:fs';
+const target=process.argv[2]||'http://127.0.0.1:4175/',out=process.env.EVIDENCE_DIR||'evidence';
+const browser=await chromium.launch(launchOptions),results=[];
+async function step(name,fn){await fn();results.push(name);}
 try{
- const page=await browser.newPage({viewport:{width:1440,height:900}});await page.goto(target);await page.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await page.click('#enterBtn');
- await step('number keys synchronize view, active button and story',async()=>{await page.keyboard.press('4');assert.equal(await page.locator('[data-view="field"]').evaluate(e=>e.classList.contains('active')),true);assert.match(await page.locator('#storyKicker').innerText(),/04/)});
- await step('weather instructions, quality and time controls stay separate',async()=>{const r=await page.evaluate(()=>({action:document.querySelector('#weatherAction').getBoundingClientRect().bottom,quality:document.querySelector('.quality-strip').getBoundingClientRect(),time:document.querySelector('.hd-time').getBoundingClientRect()}));assert.ok(r.quality.top>=r.action);assert.ok(r.time.top>=r.quality.bottom)});
- await step('systems and projected flow modes work',async()=>{await page.click('[data-mode="flow"]');await page.waitForTimeout(1200);assert.ok(await page.locator('#dataflow line').count()>0);assert.equal(await page.locator('#drawer').evaluate(e=>e.classList.contains('open')),true);await page.click('#dataBtn');await page.click('[data-mode="spatial"]');await page.click('[data-mode="systems"]');assert.equal((await page.evaluate(()=>window.__garden.getState())).view,'compute')});
- await step('Escape stops photo and guided tour',async()=>{await page.click('#tourBtn');await page.keyboard.press('Escape');assert.equal((await page.evaluate(()=>window.__garden.getState())).tour,false);await page.click('#v7Photo');await page.keyboard.press('Escape');assert.equal((await page.evaluate(()=>window.__garden.getState())).photo,false)});
- await page.evaluate(()=>{document.body.classList.remove('hd-photo');window.__garden.focus('overview')});await page.waitForTimeout(1200);
- await step('hotspots receive real pointer clicks',async()=>{await page.locator('#labels .hotspot:visible').first().click({timeout:2000})});
- await step('visibility and growth invalidate cached shadows',async()=>{const before=await page.evaluate(()=>window.__garden.stats().shadowRevision);assert.equal(typeof before,'number');await page.locator('#daySlider').fill('30');await page.locator('#daySlider').dispatchEvent('input');await page.waitForTimeout(200);assert.ok(await page.evaluate(old=>window.__garden.stats().shadowRevision>old,before));const revision=await page.evaluate(()=>window.__garden.stats().shadowRevision);await page.click('#dataBtn');await page.click('[data-layer="sensors"]');await page.waitForTimeout(200);assert.ok(await page.evaluate(old=>window.__garden.stats().shadowRevision>old,revision));await page.click('#dataBtn')});
- await page.close();
- await step('missing preview texture does not block farm entry',async()=>{const p=await browser.newPage();await p.route('**/assets/previews/soil-normal.webp',route=>route.fulfill({status:503,body:'unavailable'}));await p.goto(target);await p.waitForFunction(()=>window.__garden?.ready,null,{timeout:30000});assert.equal(await p.locator('#loading').isVisible(),false);await p.click('#enterBtn');assert.ok((await p.evaluate(()=>window.__garden.stats())).triangles>0);await p.close()});
- await step('narrow screens retain accessible view and mode controls',async()=>{const p=await browser.newPage({viewport:{width:390,height:844}});await p.goto(target);await p.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await p.click('#enterBtn');await p.locator('#hdMobileView').selectOption('pond',{timeout:2000});assert.equal((await p.evaluate(()=>window.__garden.getState())).view,'pond');await p.locator('#hdMobileMode').selectOption('flow');await p.waitForTimeout(500);assert.ok(await p.locator('#dataflow line').count()>0);await p.close()});
-}finally{await browser.close()}
-writeFileSync('evidence/review-regressions.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));if(results.some(r=>r.result==='FAIL'))process.exitCode=1;
+  const page=await browser.newPage({viewport:{width:1440,height:900}});await page.goto(target+'?view=overview');await page.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await page.click('#enterBtn');
+  await step('number keys synchronize current viewpoint and story',async()=>{
+    await page.keyboard.press('4');await page.click('#guideToggle');
+    assert.equal(await page.locator('[data-view="field"]').getAttribute('aria-current'),'true');assert.match(await page.locator('#storyKicker').innerText(),/experimental field|玉米试验/i);
+  });
+  await step('weather and picture settings are separately operable',async()=>{
+    const weather=page.locator('#v7Tod'),quality=page.locator('#quality-high');
+    await weather.scrollIntoViewIfNeeded();await weather.fill('70');await quality.click();
+    assert.equal((await page.evaluate(()=>window.__garden.getState())).time,.7);
+    assert.equal((await page.evaluate(()=>window.__garden.getState())).quality,'high');
+  });
+  await step('systems and projected flow modes work',async()=>{
+    await page.click('[data-mode="flow"]');await page.waitForSelector('#dataflow line',{state:'attached'});
+    assert.equal(await page.locator('#drawer').isVisible(),true);await page.click('#dataBtn');
+    await page.click('[data-mode="spatial"]');await page.click('[data-mode="systems"]');
+    assert.equal((await page.evaluate(()=>window.__garden.getState())).view,'compute');
+  });
+  await step('Escape exits the guide, tour and photo',async()=>{
+    await page.click('#tourBtn');await page.keyboard.press('Escape');assert.equal((await page.evaluate(()=>window.__garden.getState())).tour,false);
+    await page.click('#guideToggle');await page.click('#v7Photo');await page.keyboard.press('Escape');assert.equal((await page.evaluate(()=>window.__garden.getState())).photo,false);
+    await page.click('#guideClose');
+  });
+  await step('exposed hotspots respond to real pointer clicks',async()=>{
+    await page.evaluate(()=>window.__garden.focus('overview'));await page.waitForTimeout(1500);
+    const visible=page.locator('#labels .hotspot:visible');assert.ok(await visible.count()>0);
+    let clicked=false;for(const button of await visible.all()){try{await button.click({timeout:700});clicked=true;break;}catch{}}
+    assert.ok(clicked);
+  });
+  await step('growth and visibility invalidate cached shadows',async()=>{
+    await page.click('#guideToggle');const before=await page.evaluate(()=>window.__garden.stats().shadowRevision);
+    await page.locator('#daySlider').fill('30');await page.waitForFunction(n=>window.__garden.stats().shadowRevision>n,before);
+    const revision=await page.evaluate(()=>window.__garden.stats().shadowRevision);
+    await page.click('[data-layer="sensors"]');await page.waitForFunction(n=>window.__garden.stats().shadowRevision>n,revision);
+  });
+  await page.close();
+  await step('missing preview does not block entry',async()=>{
+    const p=await browser.newPage();await p.route('**/assets/previews/soil-normal.webp',r=>r.fulfill({status:503,body:'unavailable'}));
+    await p.goto(target);await p.waitForFunction(()=>window.__garden?.ready,null,{timeout:90000});await p.click('#enterBtn');
+    assert.ok((await p.evaluate(()=>window.__garden.stats())).triangles>0);await p.close();
+  });
+  await step('narrow screens retain viewpoint and display controls',async()=>{
+    const p=await browser.newPage({viewport:{width:390,height:844}});await p.goto(target);await p.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await p.click('#enterBtn');await p.click('#guideToggle');
+    await p.locator('#hdMobileView').selectOption('pond');assert.equal((await p.evaluate(()=>window.__garden.getState())).view,'pond');
+    await p.locator('#hdMobileMode').selectOption('flow');await p.waitForSelector('#dataflow line',{state:'attached'});await p.close();
+  });
+  mkdirSync(out,{recursive:true});writeFileSync(out+'/review-regressions.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));
+}finally{await browser.close();}

@@ -8,8 +8,8 @@
       "compressed": "textures/concrete-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 495442,
+      "previewWidth": 512,
+      "previewBytes": 109160,
       "bytes": 20349117
     },
     {
@@ -18,8 +18,8 @@
       "compressed": "textures/concrete-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 677440,
+      "previewWidth": 512,
+      "previewBytes": 164556,
       "bytes": 20788445
     },
     {
@@ -28,8 +28,8 @@
       "compressed": "textures/concrete-orm.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 162260,
+      "previewWidth": 512,
+      "previewBytes": 30578,
       "bytes": 14925136
     },
     {
@@ -38,8 +38,8 @@
       "compressed": "textures/wood-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 422390,
+      "previewWidth": 512,
+      "previewBytes": 92774,
       "bytes": 20674335
     },
     {
@@ -48,8 +48,8 @@
       "compressed": "textures/wood-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 83046,
+      "previewWidth": 512,
+      "previewBytes": 9542,
       "bytes": 16298603
     },
     {
@@ -58,8 +58,8 @@
       "compressed": "textures/wood-orm.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 138064,
+      "previewWidth": 512,
+      "previewBytes": 28174,
       "bytes": 15151050
     },
     {
@@ -68,8 +68,8 @@
       "compressed": "textures/soil-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 395156,
+      "previewWidth": 512,
+      "previewBytes": 97678,
       "bytes": 19300215
     },
     {
@@ -78,8 +78,8 @@
       "compressed": "textures/soil-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 582666,
+      "previewWidth": 512,
+      "previewBytes": 150584,
       "bytes": 20336513
     },
     {
@@ -88,8 +88,8 @@
       "compressed": "textures/soil-orm.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 345136,
+      "previewWidth": 512,
+      "previewBytes": 83812,
       "bytes": 12629335
     },
     {
@@ -98,8 +98,8 @@
       "compressed": "textures/bark-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 497952,
+      "previewWidth": 512,
+      "previewBytes": 126164,
       "bytes": 20480809
     },
     {
@@ -108,8 +108,8 @@
       "compressed": "textures/bark-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 515102,
+      "previewWidth": 512,
+      "previewBytes": 137988,
       "bytes": 20507189
     },
     {
@@ -118,8 +118,8 @@
       "compressed": "textures/bark-orm.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 253538,
+      "previewWidth": 512,
+      "previewBytes": 63244,
       "bytes": 15180924
     },
     {
@@ -128,8 +128,8 @@
       "compressed": "textures/leaf-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 52070,
+      "previewWidth": 512,
+      "previewBytes": 22788,
       "bytes": 2766193
     },
     {
@@ -138,8 +138,8 @@
       "compressed": "textures/leaf-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 71010,
+      "previewWidth": 512,
+      "previewBytes": 30020,
       "bytes": 2692511
     },
     {
@@ -148,8 +148,8 @@
       "compressed": "textures/leaf-orm.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 195614,
+      "previewWidth": 512,
+      "previewBytes": 55376,
       "bytes": 3898295
     },
     {
@@ -158,8 +158,8 @@
       "compressed": "textures/metal-color.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 24282,
+      "previewWidth": 512,
+      "previewBytes": 3490,
       "bytes": 1108100
     },
     {
@@ -168,8 +168,8 @@
       "compressed": "textures/metal-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 1948,
+      "previewWidth": 512,
+      "previewBytes": 548,
       "bytes": 79718
     },
     {
@@ -178,8 +178,8 @@
       "compressed": "textures/metal-orm.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 15990,
+      "previewWidth": 512,
+      "previewBytes": 1696,
       "bytes": 779058
     },
     {
@@ -188,8 +188,8 @@
       "compressed": "textures/grass-color.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 67862,
+      "previewWidth": 512,
+      "previewBytes": 34736,
       "bytes": 1183991
     },
     {
@@ -198,8 +198,8 @@
       "compressed": "textures/grass-normal.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 164882,
+      "previewWidth": 512,
+      "previewBytes": 43280,
       "bytes": 3944996
     },
     {
@@ -208,8 +208,8 @@
       "compressed": "textures/grass-orm.ktx2",
       "width": 1024,
       "height": 1024,
-      "previewWidth": 1024,
-      "previewBytes": 173354,
+      "previewWidth": 512,
+      "previewBytes": 64308,
       "bytes": 1078307
     },
     {
@@ -218,8 +218,8 @@
       "compressed": "textures/turf-color.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 95736,
+      "previewWidth": 512,
+      "previewBytes": 41662,
       "bytes": 3581679
     },
     {
@@ -228,8 +228,8 @@
       "compressed": "textures/turf-normal.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 183890,
+      "previewWidth": 512,
+      "previewBytes": 61604,
       "bytes": 4198560
     },
     {
@@ -238,8 +238,8 @@
       "compressed": "textures/turf-orm.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 186838,
+      "previewWidth": 512,
+      "previewBytes": 60004,
       "bytes": 3921820
     },
     {
@@ -248,8 +248,8 @@
       "compressed": "textures/stalk-color.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 35876,
+      "previewWidth": 512,
+      "previewBytes": 12908,
       "bytes": 1314470
     },
     {
@@ -258,8 +258,8 @@
       "compressed": "textures/stalk-normal.ktx2",
       "width": 2048,
       "height": 2048,
-      "previewWidth": 1024,
-      "previewBytes": 42950,
+      "previewWidth": 512,
+      "previewBytes": 13246,
       "bytes": 2292701
     },
     {
@@ -268,8 +268,8 @@
       "compressed": "textures/stalk-orm.ktx2",
       "width": 1024,
       "height": 1024,
-      "previewWidth": 1024,
-      "previewBytes": 173052,
+      "previewWidth": 512,
+      "previewBytes": 54878,
       "bytes": 1046962
     },
     {
@@ -278,8 +278,8 @@
       "compressed": "textures/water-normal.ktx2",
       "width": 4096,
       "height": 4096,
-      "previewWidth": 1024,
-      "previewBytes": 176400,
+      "previewWidth": 512,
+      "previewBytes": 76558,
       "bytes": 15119875
     }
   ]

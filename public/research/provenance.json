@@ -1,0 +1,96 @@
+{
+  "dataset": "Multistage Fish Eyes Dataset v2",
+  "author": "Ce Yan",
+  "datasetUrl": "https://data.mendeley.com/datasets/67nmx3mhwh/2",
+  "doi": "10.17632/67nmx3mhwh.2",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "archive": {
+    "filename": "Multistage Fish Eyes Dataset.zip",
+    "fileId": "34111eb8-4596-458c-ae1f-f36c7fbec156",
+    "publishedSha256": "9cc82acc9f818844dc27787392edfd0a7d96f0c8a57de9a5b2120dc9e2ba280d",
+    "integrity": "Selected members verified against size and CRC-32 in the published ZIP central directory."
+  },
+  "model": "FishFreshNetV1",
+  "modelSource": "https://github.com/yance7/FishFreshNetV1",
+  "sourceRevision": "b494c5c66505b97a3ebe0576604ac12055708149",
+  "weightsFilename": "fishfreshnet_v1.pth",
+  "weightsSha256": "4d3692bd9088dc6415fa8f637d97282b831bda711fc15a010f4ffbd976620edb",
+  "weightsSource": "Author's original FishFreshNetV1 checkpoint. Its local SHA-256 matches the public FreshEye V1 deployment's Git LFS object ID.",
+  "weightsUrl": "https://huggingface.co/spaces/andreas777/fresheye/blob/main/src/storage/fishfreshnet_v1.pth",
+  "classOrder": [
+    "Highly Fresh",
+    "Fresh",
+    "Not Fresh"
+  ],
+  "method": "Offline CPU forward pass, eval mode, strict V1 weight loading using the author’s three legacy attention-key aliases. RGB input resized to 224 × 224 with bilinear sampling and normalized with the ImageNet mean and standard deviation. Grad-CAM uses gradients of the predicted-class logit at features[-1], global-average gradient weights, channel-weighted sum, ReLU, min-max normalization, bilinear upsampling with align_corners=False, then TURBO colors at 45% opacity. Photographs and overlays are lossless WebP. Each stage uses the first numbered image in its published folder. No train/test membership or population accuracy is inferred from these examples.",
+  "runtime": {
+    "torch": "2.13.0+cpu",
+    "opencv": "5.0.0"
+  },
+  "samples": [
+    {
+      "id": "high",
+      "archiveMember": "Multistage Fish Eye Dataset/Highly Fresh/1.png",
+      "nativeSize": [
+        1000,
+        1000
+      ],
+      "sourceSha256": "fb389f39e02e43f28f608c71352dd274517c02dded67bd37722e103744928293",
+      "archiveCrc32": "52c70755",
+      "referenceClass": "Highly Fresh",
+      "predictedClass": "Highly Fresh",
+      "probabilities": [
+        0.9998584985733032,
+        0.0001382697228109464,
+        3.2721652587497374e-06
+      ],
+      "photo": "high-eye.webp",
+      "photoSha256": "aa468301a0d37e1d3005d57d0a76d8b3d31561abf66852ee70d6cdd81c67666b",
+      "overlay": "high-gradcam.webp",
+      "overlaySha256": "08b814ab756731accfb914c0c43116192dce23f2ca9f503471134f62cdc00ad1"
+    },
+    {
+      "id": "fresh",
+      "archiveMember": "Multistage Fish Eye Dataset/Fresh/1.png",
+      "nativeSize": [
+        1000,
+        1000
+      ],
+      "sourceSha256": "2b869580b783a91b03884970580a3aa3aa6cf28a9d9eb13cf14a92b7785c2097",
+      "archiveCrc32": "5413de31",
+      "referenceClass": "Fresh",
+      "predictedClass": "Fresh",
+      "probabilities": [
+        1.0233451348540257e-06,
+        0.999995231628418,
+        3.6631115563068306e-06
+      ],
+      "photo": "fresh-eye.webp",
+      "photoSha256": "24242f5702d718066a9879b093096f918221b0897122799a57fb8bd7188f6d78",
+      "overlay": "fresh-gradcam.webp",
+      "overlaySha256": "84b92c552ecb8294ae0836ed917fb692cc19bffd4452dd1f7334a46c3e4d41f2"
+    },
+    {
+      "id": "low",
+      "archiveMember": "Multistage Fish Eye Dataset/Not Fresh/1.png",
+      "nativeSize": [
+        1000,
+        1000
+      ],
+      "sourceSha256": "2917681d25d6c2a8be4a3619a9abdd984eb0a6d1c5be4b134af5f07dea200265",
+      "archiveCrc32": "3318b79b",
+      "referenceClass": "Not Fresh",
+      "predictedClass": "Not Fresh",
+      "probabilities": [
+        0.0017066971631720662,
+        0.006581607740372419,
+        0.9917117357254028
+      ],
+      "photo": "low-eye.webp",
+      "photoSha256": "46e736794b2b0d869351d13c53bd5b0c65fd0f22f3d37eb85bb96d89577cf11c",
+      "overlay": "low-gradcam.webp",
+      "overlaySha256": "fa175c81ffe121aa5aa65e2d8db18e62672d6cf0e392a150982603ec41a87d81"
+    }
+  ]
+}

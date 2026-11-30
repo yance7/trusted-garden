@@ -10,7 +10,7 @@ const encoder=resolve(process.env.BASISU||'.cache/basisu/package/bin/win/x64/bas
 const textures=[];
 for(const map of maps){
  const name=basename(map.url),source=`${root}/${map.url}`,preview=`previews/${name}`,compressed=map.url.replace(/\.webp$/,'.ktx2'),output=`${root}/${compressed}`;
- await sharp(source).resize({width:1024,withoutEnlargement:true}).webp({quality:92}).toFile(`${root}/${preview}`);
+ await sharp(source).resize({width:512,withoutEnlargement:true}).webp({quality:92}).toFile(`${root}/${preview}`);
  if(!existsSync(output)&&!process.argv.includes('--previews-only')){
   const input=resolve(`${cache}/${name}.png`);await sharp(source).png().toFile(input);
   const args=['-file',input,'-output_file',resolve(output),'-ktx2','-uastc','-uastc_level','3','-mipmap','-ktx2_zstandard_level','18'];
@@ -18,7 +18,7 @@ for(const map of maps){
   const result=spawnSync(encoder,args,{encoding:'utf8'});
   if(result.status!==0)throw new Error(`Encoding ${name}: ${result.stderr}\n${result.stdout}`);
  }
- textures.push({source:map.url,preview,compressed,width:map.width,height:map.height,previewWidth:1024,previewBytes:statSync(`${root}/${preview}`).size,bytes:existsSync(output)?statSync(output).size:0});
+ textures.push({source:map.url,preview,compressed,width:map.width,height:map.height,previewWidth:512,previewBytes:statSync(`${root}/${preview}`).size,bytes:existsSync(output)?statSync(output).size:0});
  console.log(JSON.stringify(textures.at(-1)));
 }
 for(const file of ['basis_transcoder.js','basis_transcoder.wasm'])copyFileSync(`node_modules/three/examples/jsm/libs/basis/${file}`,`${root}/basis/${file}`);
