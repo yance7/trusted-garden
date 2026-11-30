@@ -55,7 +55,14 @@ try {
   const downloadPromise=page.waitForEvent('download');await page.click('#v7Shot');const download=await downloadPromise;assert.match(download.suggestedFilename(),/\.png$/);await download.saveAs(`${out}/snapshot.png`);steps.push('actual PNG snapshot download');
   await page.click('#v8Walk'); assert.equal((await state()).walkMode, true);
   await page.click('#v8Third'); await page.click('#guideClose');
-  const before = await state(); await page.keyboard.down('w'); await page.waitForTimeout(700); await page.keyboard.up('w');
+  const before = await state();
+  await page.keyboard.down('w');
+  try {
+    await page.waitForFunction(([x,,z])=>{
+      const position=window.__garden.getState().position;
+      return Math.hypot(position[0]-x,position[2]-z)>.1;
+    },before.position,{timeout:60000});
+  } finally { await page.keyboard.up('w'); }
   assert.equal((await state()).weather, before.weather);
   const afterMove=await state();assert.ok(Math.hypot(afterMove.position[0]-before.position[0],afterMove.position[2]-before.position[2])>.1);
   await page.keyboard.press('v'); assert.equal((await state()).person, 'first');
