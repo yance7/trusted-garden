@@ -8,8 +8,8 @@
 </head><body class="farm-page">
 <!-- site-header:farm -->
 <main id="app">
-  <canvas id="gl" tabindex="0" aria-label="Interactive farm. Walk with WASD or orbit with the arrow keys." data-aria-zh="互动农场。用 WASD 步行，或用方向键环绕观察。"></canvas>
-  <div id="labels"></div><svg id="dataflow" aria-hidden="true"></svg>
+  <canvas id="gl" tabindex="0" aria-label="Interactive farm. WASD moves the researcher. V switches first and third person." data-aria-zh="互动农场。WASD 操控研究员，V 切换第一和第三人称。"></canvas>
+  <svg id="dataflow" aria-hidden="true"></svg>
   <div id="hdCrosshair" aria-hidden="true"></div>
   <section class="hero" id="hero" aria-labelledby="arrival-title">
     <div class="hero-copy">
@@ -17,11 +17,12 @@
       <h1 id="arrival-title" data-zh="雨后，走进农场。">After the rain.</h1>
       <p class="hero-intro" data-zh="沿栈道从鱼池走到玉米试验田。观察水纹，听泵声的方向，走近研究员每天使用的仪器。">Follow the boardwalk from the fish pond to the maize plots. Watch the water, listen to the pumps and read the instruments the researchers use.</p>
       <div class="entrance-actions"><button type="button" id="enterBtn" class="enter" disabled data-zh="步入农场  ↗">Enter the farm  ↗</button><button type="button" id="inspectEntry" class="secondary-enter" disabled data-zh="开始科研巡检">Start an inspection</button></div>
+      <p class="arrival-controls"><span class="desk-controls" data-zh="WASD 移动 · 拖动环顾 · V 切换人称">WASD to walk · drag to look · V to switch perspective</span><span class="touch-controls" data-zh="摇杆移动 · 拖动环顾 · 点视角按钮切换人称">Move with the stick · drag to look · tap the camera to switch perspective</span></p>
     </div>
     <div class="arrival-caption"><span data-zh="养殖池栈道">Pond boardwalk</span><span aria-hidden="true"> / </span><span data-zh="1,180 平方米试验场">1,180 m² research site</span></div>
   </section>
   <div class="loading" id="loading" role="status"><div><strong data-zh="正在准备农场">Preparing the farm</strong><small id="hdLoadMessage"></small><progress id="hdProgress" max="1" value="0"></progress></div></div>
-  <div id="walkHud" class="walk-hud"><div class="where-tag"><span class="compass-line" aria-hidden="true"></span><div><small id="hudClock"></small><strong id="whereAmI"></strong></div></div><div class="hud-actions"><button type="button" id="quickSound" aria-pressed="true" data-zh="声音">Sound</button><button type="button" id="guideToggle" aria-controls="fieldGuide" aria-expanded="false" data-zh="田野手册">Field guide</button></div></div>
+  <div id="walkHud" class="walk-hud"><div class="where-tag"><span class="compass-line" aria-hidden="true"></span><div><small id="hudClock"></small><strong id="whereAmI"></strong></div></div><div class="hud-actions"><button type="button" id="quickPerson" aria-keyshortcuts="V"><span class="camera-reticle" aria-hidden="true"></span><span id="cameraCaption">Orbit</span><kbd aria-hidden="true">V</kbd></button><button type="button" id="quickSound" aria-pressed="true" data-zh="声音">Sound</button><button type="button" id="guideToggle" aria-controls="fieldGuide" aria-expanded="false" data-zh="田野手册">Field guide</button></div></div>
   <div class="sound-caption" id="soundCaption" aria-live="polite"></div>
   <aside id="fieldGuide" class="field-guide" hidden aria-labelledby="guideTitle">
     <header class="guide-head"><div><small data-zh="一号试验农场">Research station 001</small><h2 id="guideTitle" data-zh="田野手册">Field guide</h2></div><button type="button" id="guideClose" data-zh="关闭">Close</button></header>
@@ -60,11 +61,11 @@
     <div class="hd-walk-panel" id="hdWalkPanel"><button type="button" id="v8First" data-zh="第一人称">First person</button><button type="button" id="v8Third" data-zh="第三人称">Third person</button><button type="button" id="v8Exit" data-zh="退出漫游">Exit walk</button></div>
     <h4><span data-zh="画质">Graphics</span></h4><div class="quality-strip choice-grid"><button type="button" id="quality-auto" data-zh="自动">Auto</button><button type="button" id="quality-high" data-zh="高画质">High detail</button><button type="button" id="quality-performance" data-zh="性能">Performance</button><button type="button" id="quality-photo" data-zh="4K 摄影">Photo 4K</button></div>
     <h4><span data-zh="环境声音">Soundscape</span></h4><label class="audio-line"><span data-zh="音量">Volume</span><input type="range" id="soundVolume" min="0" max="100" value="65"></label><label class="audio-line"><input id="soundCaptions" type="checkbox"><span data-zh="环境声音字幕">Sound captions</span></label>
-    <h4><span data-zh="场景图层">Layers</span></h4><div class="drawer-layers choice-grid"><button type="button" class="switch" data-layer="sensors" data-zh="传感器">Sensors</button><button type="button" class="switch" data-layer="robotics" data-zh="机器人">Robotics</button><button type="button" class="switch" data-layer="compute" data-zh="边缘计算">Edge compute</button><button type="button" class="switch" data-layer="network" data-zh="网络">Network</button><button type="button" class="switch" data-layer="actuators" data-zh="执行器">Actuators</button><button type="button" class="switch" data-layer="irrigation" data-zh="灌溉">Irrigation</button><button type="button" class="switch" data-layer="waterloop" data-zh="水循环">Water loop</button><button type="button" id="dataOverlay" data-zh="风险叠加">Risk overlay</button><button type="button" id="labelSwitch" data-zh="场景标注">Labels</button></div></section>
+    <h4><span data-zh="场景图层">Layers</span></h4><div class="drawer-layers choice-grid"><button type="button" class="switch" data-layer="sensors" data-zh="传感器">Sensors</button><button type="button" class="switch" data-layer="robotics" data-zh="机器人">Robotics</button><button type="button" class="switch" data-layer="compute" data-zh="边缘计算">Edge compute</button><button type="button" class="switch" data-layer="network" data-zh="网络">Network</button><button type="button" class="switch" data-layer="actuators" data-zh="执行器">Actuators</button><button type="button" class="switch" data-layer="irrigation" data-zh="灌溉">Irrigation</button><button type="button" class="switch" data-layer="waterloop" data-zh="水循环">Water loop</button><button type="button" id="dataOverlay" data-zh="风险叠加">Risk overlay</button></div></section>
     </div>
   </aside>
   <div id="hdJoystick" class="hd-joystick" aria-hidden="true"><div class="hd-joystick-knob"></div></div>
   <button type="button" id="v7ExitPhoto" data-zh="退出摄影 · H">Exit photo · H</button>
   <div id="hd-toast" role="status"></div>
-  <dialog id="hdHelp"><h2 data-zh="探索 Trusted Garden">Explore Trusted Garden</h2><p data-zh="用 WASD 或虚拟摇杆移动，拖动转头，按住 Shift 奔跑，V 切换视角。">Walk with WASD or the touch stick. Drag to look, hold Shift to run and press V to change perspective.</p><p data-zh="鸟瞰时拖动旋转、滚轮缩放。1–8 切换视点，T 导览，G 漫游，H 摄影，S 保存照片。">In orbit, drag to rotate and scroll to zoom. Press 1–8 for viewpoints, T to tour, G to walk, H for photo mode or S to save a picture.</p><p data-zh="在田野手册中切换天气、打开科研终端或继续巡检。">Use the field guide to change weather, open a research station or resume your inspection.</p><button type="button" id="v7HelpClose" data-zh="关闭">Close</button></dialog>
+  <dialog id="hdHelp"><h2 data-zh="探索 Trusted Garden">Explore Trusted Garden</h2><p data-zh="用 WASD 或虚拟摇杆移动，拖动转头，按住 Shift 奔跑，V 切换视角。">Walk with WASD or the touch stick. Drag to look, hold Shift to run and press V to change perspective.</p><p data-zh="鸟瞰时拖动旋转、滚轮缩放，按 WASD 即可接手研究员。1–8 切换视点，G 切换鸟瞰，H 摄影，P 保存照片。">In orbit, drag to rotate or scroll to zoom. Use WASD to take control of the researcher, 1–8 for viewpoints, G to toggle orbit, H for photo mode or P to save a picture.</p><p data-zh="在田野手册中切换天气、打开科研终端或继续巡检。">Use the field guide to change weather, open a research station or resume your inspection.</p><button type="button" id="v7HelpClose" data-zh="关闭">Close</button></dialog>
 </main></body></html>

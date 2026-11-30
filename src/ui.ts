@@ -9,7 +9,7 @@ import { fieldText, referenceNote } from './field-copy';
 import { stations, stationById, type StationId } from './stations';
 
 export const byId = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
-const views = content.views as Record<string, {story:string[];target:number[]}>;
+const views = content.views as Record<string, {story:string[]}>;
 const tourOrder = ['entrance','control','compute','field','pond','aqua','north','overview'];
 const pluralQuery = (key: string) => document.querySelectorAll<HTMLElement>(`[data-${key}]`);
 
@@ -31,8 +31,6 @@ export class UI {
   private elapsed = 0;
   private lastAutoLabel = '';
   private captionTimer = 0;
-  private labels: {element: HTMLButtonElement; position: T.Vector3; name: string}[] = [];
-  private readonly projected = new T.Vector3();
   private readonly direction = new T.Vector3();
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   constructor(public state: AppState, public controls: Controls, private snapshot: () => void, private scale: () => number, private actions: FieldActions) {
@@ -46,7 +44,7 @@ export class UI {
       layer:(value:string)=>{state.layers[value]=!state.layers[value];this.sync();}
     })) pluralQuery(key).forEach(el=>el.onclick=()=>handler(el.dataset[key]!));
     for (const quality of ['auto','high','performance','photo'] as Quality[]) byId('quality-'+quality).onclick=()=>{state.quality=quality;this.sync();};
-    const buttons: Record<string,string> = {v8Walk:'walk',v8Exit:'walk',v7Sundial:'sundial',v7Cinema:'cinematic',v7Shot:'snapshot',v7Full:'fullscreen',v7Reset:'reset',resetViewBtn:'reset',v7Photo:'photo',v7ExitPhoto:'photo',v7Help:'help',dataBtn:'drawer',tourBtn:'tour',labelSwitch:'labels',dataOverlay:'overlay'};
+    const buttons: Record<string,string> = {v8Walk:'walk',v8Exit:'walk',v7Sundial:'sundial',v7Cinema:'cinematic',v7Shot:'snapshot',v7Full:'fullscreen',v7Reset:'reset',resetViewBtn:'reset',v7Photo:'photo',v7ExitPhoto:'photo',v7Help:'help',dataBtn:'drawer',tourBtn:'tour',dataOverlay:'overlay'};
     for (const [id, action] of Object.entries(buttons)) byId(id).onclick=()=>this.action(action);
     byId('guideToggle').onclick=()=>this.setGuide(!this.guideOpen);
     byId('guideClose').onclick=()=>this.setGuide(false);
@@ -54,8 +52,9 @@ export class UI {
     byId('inspectRoute').onclick=()=>{this.setGuide(false);actions.station();};
     byId('enterBtn').onclick=()=>this.enter(false);
     byId('inspectEntry').onclick=()=>this.enter(true);
-    byId('v8First').onclick=()=>{controls.setPerson('first');this.sync();};
-    byId('v8Third').onclick=()=>{controls.setPerson('third');this.sync();};
+    byId('v8First').onclick=()=>{controls.followResearcher('first');this.sync();};
+    byId('v8Third').onclick=()=>{controls.followResearcher('third');this.sync();};
+    byId('quickPerson').onclick=()=>{this.action('person');byId('gl').focus({preventScroll:true});};
     byId('v7HelpClose').onclick=()=>byId<HTMLDialogElement>('hdHelp').close();
     byId('prevTour').onclick=()=>this.next(-1); byId('nextTour').onclick=()=>this.next(1);
     byId<HTMLInputElement>('v7Tod').oninput=e=>{state.time=Number((e.target as HTMLInputElement).value)/100;state.sundial=false;this.sync();};
@@ -65,11 +64,6 @@ export class UI {
     for (const station of stations) {
       const button = document.createElement('button'); button.type='button';button.dataset.device=station.id;
       button.onclick=()=>{this.setGuide(false);actions.station(station.id);};byId('deviceList').append(button);
-    }
-    for (const [name,coordinates] of content.labels) {
-      const el=document.createElement('button'), point=new T.Vector3(...coordinates as [number,number,number]); el.className='hotspot';el.type='button';
-      el.onclick=()=>{let closest='overview',distance=Infinity;for(const [id,v] of Object.entries(views)){const d=this.projected.fromArray(v.target).distanceToSquared(point);if(d<distance){distance=d;closest=id;}}this.focus(closest);};
-      byId('labels').append(el);this.labels.push({element:el,position:point,name:String(name)});
     }
     this.joystick();
     document.addEventListener('keydown',event=>{
@@ -100,7 +94,7 @@ export class UI {
   }
   private enter(inspect:boolean){
     if(this.entered)return;
-    this.entered=true;
+    this.entered=true;this.controls.inputEnabled=true;
     byId('hero').classList.add('hidden');document.body.classList.add('hd-entered');
     if(['view','region','station','scenario'].some(key=>this.entryParams.has(key)))this.controls.focus(this.entry.view,true);
     else {this.state.view='entrance';this.controls.enterBoardwalk();}
@@ -109,7 +103,7 @@ export class UI {
   }
   setGuide(open:boolean){
     this.guideOpen=open;byId('fieldGuide').hidden=!open;document.body.classList.toggle('guide-open',open);
-    byId('guideToggle').setAttribute('aria-expanded',String(open));this.controls.keys.clear();this.controls.setTouch(0,0);
+    byId('guideToggle').setAttribute('aria-expanded',String(open));this.controls.clearInput();
     if(open){if(document.pointerLockElement)document.exitPointerLock();byId('guideClose').focus();}
     else if(this.entered)byId('gl').focus();
     this.sync(false);
@@ -121,7 +115,7 @@ export class UI {
   private mode(value:AppState['mode']){
     this.state.mode=value;
     if(value==='spatial')this.state.overlay=false;
-    else{this.state.labels=true;this.focus('compute');if(value==='flow')byId('drawer').classList.add('open');}
+    else{this.focus('compute');if(value==='flow')byId('drawer').classList.add('open');}
     this.sync();
   }
   private next(offset:number){
@@ -146,7 +140,6 @@ export class UI {
   private setDay(){byId('dayText').textContent=t('Day '+this.state.day,'第 '+this.state.day+' 天');}
   private translate(){
     for(const station of stations)document.querySelector<HTMLElement>(`[data-device="${station.id}"]`)!.textContent=station.title[getLocale()];
-    for(const label of this.labels)label.element.textContent=fieldText(label.name);
     this.refreshStory();this.renderReference();this.weather(this.state.weather);this.setDay();this.lastAutoLabel='';
   }
   toast(message:string){const el=byId('hd-toast');el.textContent=message;el.classList.add('visible');clearTimeout(this.captionTimer);this.captionTimer=window.setTimeout(()=>el.classList.remove('visible'),2600);}
@@ -154,9 +147,12 @@ export class UI {
     const s=this.state;
     if(name.startsWith('view:')){this.focus(name.slice(5));return;}
     switch(name){
-      case 'walk': if(!s.walkMode)s.tour=false;this.controls.setWalk(!s.walkMode);break;
-      case 'person': if(s.walkMode)this.controls.setPerson(s.person==='first'?'third':'first');break;
-      case 'weather': {const keys=Object.keys(content.weather);this.weather(keys[(keys.indexOf(s.weather)+1)%keys.length]);break;}
+      case 'take-control': this.controls.followResearcher('third');break;
+      case 'walk':
+        if(s.walkMode)this.controls.setWalk(false);
+        else this.controls.followResearcher(s.person);
+        break;
+      case 'person': this.controls.followResearcher(s.walkMode&&s.person==='third'?'first':'third');break;
       case 'drawer': if(!this.guideOpen)this.setGuide(true);byId('drawer').classList.toggle('open');break;
       case 'tour': s.tour=!s.tour;this.tourTime=0;if(s.tour){this.tourIndex=-1;this.next(1);}break;
       case 'snapshot': this.snapshot();break;
@@ -170,7 +166,6 @@ export class UI {
         break;
       case 'help': byId<HTMLDialogElement>('hdHelp').showModal();break;
       case 'escape': if(s.photo){s.photo=false;document.body.classList.remove('hd-photo');}else if(this.guideOpen)this.setGuide(false);else if(s.walkMode)this.controls.setWalk(false);s.tour=false;break;
-      case 'labels': s.labels=!s.labels;break;
       case 'overlay': s.overlay=!s.overlay;break;
       case 'sundial': s.sundial=!s.sundial;break;
       case 'cinematic': s.cinematic=!s.cinematic;break;
@@ -185,14 +180,18 @@ export class UI {
       if(this.activePhoto)url.searchParams.set('photo',this.activePhoto);else url.searchParams.delete('photo');
       if(url.href!==location.href)history.replaceState(history.state,'',url);}
     const drawerOpen=byId('drawer').classList.contains('open');byId('dataBtn').setAttribute('aria-expanded',String(drawerOpen));
-    for(const [id,pressed]of Object.entries({tourBtn:s.tour,v8Walk:s.walkMode,v8First:s.person==='first',v8Third:s.person==='third',v7Sundial:s.sundial,v7Cinema:s.cinematic,v7Photo:s.photo,labelSwitch:s.labels,dataOverlay:s.overlay}))byId(id).setAttribute('aria-pressed',String(pressed));
+    for(const [id,pressed]of Object.entries({tourBtn:s.tour,v8Walk:s.walkMode,v8First:s.walkMode&&s.person==='first',v8Third:s.walkMode&&s.person==='third',v7Sundial:s.sundial,v7Cinema:s.cinematic,v7Photo:s.photo,dataOverlay:s.overlay}))byId(id).setAttribute('aria-pressed',String(pressed));
     for(const [key,value] of Object.entries({mode:s.mode,view:s.view,w:s.weather,s:s.scenario})){
       for(const el of pluralQuery(key))el.setAttribute(key==='view'?'aria-current':'aria-pressed',String(el.dataset[key]===value));
     }
     for(const el of pluralQuery('layer'))el.setAttribute('aria-pressed',String(s.layers[el.dataset.layer!]!==false));
     for(const q of ['auto','high','performance','photo'])byId('quality-'+q).setAttribute('aria-pressed',String(s.quality===q));
     byId<HTMLSelectElement>('hdMobileView').value=s.view;byId<HTMLSelectElement>('hdMobileMode').value=s.mode;
-    byId('hdWalkPanel').hidden=!s.walkMode;
+    byId('v8Exit').hidden=!s.walkMode;
+    const cameraButton=byId<HTMLButtonElement>('quickPerson');
+    byId('cameraCaption').textContent=s.walkMode?(s.person==='first'?t('First person','第一人称'):t('Third person','第三人称')):t('Orbit','鸟瞰');
+    const cameraAction=s.walkMode&&s.person==='third'?t('Switch to first person','切换为第一人称'):t('Switch to third person','切换为第三人称');
+    cameraButton.title=cameraAction+' (V)';cameraButton.setAttribute('aria-label',cameraAction);
     byId('hdJoystick').classList.toggle('visible',this.entered&&s.walkMode&&!this.guideOpen&&(matchMedia('(pointer:coarse)').matches||innerWidth<=760));
     document.body.classList.toggle('hd-walking',s.walkMode);byId('hdCrosshair').classList.toggle('visible',s.walkMode&&s.person==='first'&&!this.guideOpen);
   }
@@ -228,10 +227,5 @@ export class UI {
       const auto=t('Auto','自动')+' · '+Math.round(this.scale()*100)+'%';if(auto!==this.lastAutoLabel){byId('quality-auto').textContent=auto;this.lastAutoLabel=auto;}
     }
     updateFlow(s.mode,camera);
-    for(const label of this.labels){
-      const p=this.projected.copy(label.position).project(camera);const visible=this.entered&&s.labels&&!s.walkMode&&p.z<1&&p.z>-1&&Math.abs(p.x)<.97&&Math.abs(p.y)<.91;
-      label.element.style.display=visible?'block':'none';
-      if(visible){label.element.style.left=(p.x*.5+.5)*innerWidth+'px';label.element.style.top=(-p.y*.5+.5)*innerHeight+'px';}
-    }
   }
 }

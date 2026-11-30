@@ -134,7 +134,7 @@ async function boot(){
     for(const [key,frame]of Object.entries(fieldPhotos)){const b=document.createElement('button');b.type='button';b.textContent=frame[getLocale()];b.onclick=()=>photograph(key);photos.append(b);}
   };
   photoLabels();window.addEventListener('garden:language',photoLabels);
-  const probe=byId<HTMLButtonElement>('sampleHere');probe.onclick=()=>{ui.setGuide(false);if(!state.walkMode){controls.setWalk(true);controls.setPerson('third');}controls.perform('sample');ui.sync();};
+  const probe=byId<HTMLButtonElement>('sampleHere');probe.onclick=()=>{ui.setGuide(false);if(!state.walkMode)controls.followResearcher('third');controls.perform('sample');ui.sync();};
   const ray=new T.Raycaster(), pointer=new T.Vector2();
   const screens:T.Object3D[]=[];world.root.traverse(node=>{if(node.userData.station)screens.push(node);});
   let downX=0,downY=0;

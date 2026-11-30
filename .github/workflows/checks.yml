@@ -45,6 +45,10 @@ jobs:
             script: verify-feeding
             query: ''
             args: '--behavior-only'
+          - check: Researcher movement and perspectives
+            script: verify-researcher
+            query: ''
+            args: ''
           - check: Touch controls
             script: verify-mobile
             query: '?quality=performance&textureBudgetMB=8'

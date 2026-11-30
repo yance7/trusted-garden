@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCollision, shortcut, createState, growthTransform, shadowSignature, advanceTour, groundHeightAt } from '../src/state.ts';
+import { createCollision, controlKey, shortcut, createState, growthTransform, shadowSignature, advanceTour, groundHeightAt } from '../src/state.ts';
 test('body-height obstacles block, overhead roofs do not, pond and boundaries block', () => {
   const c=createCollision([{min:[1,0,1],max:[2,2,2]},{min:[4,3,4],max:[6,4,6]}]);
   assert.equal(c.isFree(1.5,1.5),false); assert.equal(c.isFree(5,5),true);
@@ -29,8 +29,14 @@ test('movement resolves axes independently to slide along obstacles', () => {
  const c=createCollision([{min:[1,0,-1],max:[2,2,1]}]);
  const p=c.resolve(.5,0,1,.5); assert.ok(p[0]<.77);assert.ok(Math.abs(p[1]-.5)<1e-6);assert.equal(c.isFree(...p),true);
 });
-test('walking owns movement shortcuts; blur reset is independent from weather state', () => {
- const state=createState();state.walkMode=true;
- assert.equal(shortcut('w',state),'move');assert.equal(shortcut('d',state),'move');
- assert.equal(shortcut('v',state),'person');state.walkMode=false;assert.equal(shortcut('w',state),'weather');
+test('WASD belongs to the researcher from orbit and on foot, independently of the keyboard layout', () => {
+ const state=createState();
+ for(const walking of [false,true]){
+   state.walkMode=walking;
+   for(const letter of ['w','a','s','d'])assert.equal(shortcut(letter,state),'move');
+   assert.equal(shortcut('v',state),'person');assert.equal(shortcut('p',state),'snapshot');
+   assert.equal(shortcut('ArrowLeft',state),walking?'move':'');
+ }
+ assert.equal(controlKey('KeyW','z'),'w');assert.equal(controlKey('KeyS','ы'),'s');
+ assert.equal(controlKey('ArrowLeft','ArrowLeft'),'arrowleft');
 });

@@ -27,11 +27,9 @@ try{
     await page.click('#guideToggle');await page.click('#v7Photo');await page.keyboard.press('Escape');assert.equal((await page.evaluate(()=>window.__garden.getState())).photo,false);
     await page.click('#guideClose');
   });
-  await step('exposed hotspots respond to real pointer clicks',async()=>{
-    await page.evaluate(()=>window.__garden.focus('overview'));await page.waitForTimeout(1500);
-    const visible=page.locator('#labels .hotspot:visible');assert.ok(await visible.count()>0);
-    let clicked=false;for(const button of await visible.all()){try{await button.click({timeout:700});clicked=true;break;}catch{}}
-    assert.ok(clicked);
+  await step('overhead and flow views leave equipment names in the guide',async()=>{
+    await page.evaluate(()=>window.__garden.focus('overview'));await page.evaluate(()=>window.__garden.measureFrames(2));
+    assert.equal(await page.locator('#labels,.hotspot,#labelSwitch,#dataflow text').count(),0);
   });
   await step('growth and visibility invalidate cached shadows',async()=>{
     await page.click('#guideToggle');const before=await page.evaluate(()=>window.__garden.stats().shadowRevision);

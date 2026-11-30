@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createCollision, shortcut, groundHeightAt, type AppState, type Obstacle } from './state';
+import { createCollision, controlKey, shortcut, groundHeightAt, type AppState, type Obstacle } from './state';
 import { FieldPhysics, type FieldAction, type FieldMotion } from './physics';
 import { stationById } from './stations';
 import content from './content.json';
@@ -11,13 +11,14 @@ const zero = new T.Vector3(0, 1, 0);
 const angleDifference = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const uiOwnsInput = () => {
   const guide = document.getElementById('fieldGuide');
-  return !!document.querySelector('dialog[open], [aria-modal="true"]:not([hidden]).open') || !!(guide && !guide.hidden);
+  return document.body.classList.contains('site-menu-open') || !!document.querySelector('dialog[open], [aria-modal="true"]:not([hidden]).open') || !!(guide && !guide.hidden);
 };
 
 export class Controls {
   orbit: OrbitControls; camera: T.PerspectiveCamera; state: AppState;
   keys = new Set<string>(); position = new T.Vector3(0, 0, 9); yaw = 0; pitch = .04; speed = 0; touch = new T.Vector2();
-  targetPosition = new T.Vector3(); targetLook = new T.Vector3(); transition = 0; dragging = false;
+  targetPosition = new T.Vector3(); targetLook = new T.Vector3(); transition = 0;
+  private lookPointer: number | null = null; private lookX = 0; private lookY = 0;
   collision = createCollision([]); ray = new T.Raycaster(); solids: T.Object3D[] = []; ground: Obstacle[] = [];
   reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly motion: FieldMotion = { facingYaw: 0, turnRate: 0, velocityX: 0, velocityZ: 0, grounded: true,
@@ -28,6 +29,7 @@ export class Controls {
   private station?: { eye: T.Vector3; screen: T.Vector3; home: T.Vector3 };
   private reachStep?: { x: number; z: number; returning: boolean; elapsed: number };
   private eye = new T.Vector3(); private forward = new T.Vector3(); private boom = new T.Vector3(); private desired = new T.Vector3();
+  inputEnabled = false;
   private events = new AbortController();
 
   constructor(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement, state: AppState, action: (name: string) => void) {
@@ -39,7 +41,7 @@ export class Controls {
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => this.reducedMotion = e.matches, options);
     this.orbit.addEventListener('start', () => this.transition = 0);
     canvas.addEventListener('keydown', e => {
-      if (state.walkMode || uiOwnsInput()) return;
+      if (!this.inputEnabled || state.walkMode || uiOwnsInput() || e.ctrlKey || e.altKey || e.metaKey) return;
       const theta = e.key === 'ArrowLeft' ? -.07 : e.key === 'ArrowRight' ? .07 : 0;
       const phi = e.key === 'ArrowUp' ? -.06 : e.key === 'ArrowDown' ? .06 : 0;
       if (!theta && !phi) return;
@@ -50,28 +52,39 @@ export class Controls {
       this.camera.lookAt(this.orbit.target); this.orbit.update();
     }, options);
     window.addEventListener('keydown', e => {
-      if (e.defaultPrevented || uiOwnsInput() || e.ctrlKey || e.altKey || e.metaKey ||
-          (e.target as HTMLElement)?.closest?.('input,select,textarea,[contenteditable="true"]')) return;
-      const k = e.key.toLowerCase(), command = shortcut(k, state);
-      this.keys.add(k);
-      if (command === 'move') { e.preventDefault(); return; }
+      if (!this.inputEnabled || e.defaultPrevented || e.isComposing || uiOwnsInput() || e.ctrlKey || e.altKey || e.metaKey ||
+          (e.target as HTMLElement)?.closest?.('input,select,textarea,[contenteditable]:not([contenteditable="false"])')) return;
+      const k = controlKey(e.code,e.key), command = shortcut(k,state);
+      if (command === 'move') {
+        e.preventDefault();
+        if (!state.walkMode) action('take-control');
+        this.keys.add(k);
+        if (e.shiftKey) this.keys.add('shift');
+        return;
+      }
       if (!e.repeat && command) action(command);
       if (!state.walkMode && /^[1-8]$/.test(k)) action('view:' + Object.keys(content.views)[Number(k) - 1]);
     }, options);
-    window.addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase()), options);
+    window.addEventListener('keyup', e => this.keys.delete(controlKey(e.code,e.key)), options);
     window.addEventListener('blur', () => this.clearInput(), options);
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.clearInput(); }, options);
     canvas.addEventListener('pointerdown', e => {
-      if (state.walkMode && !uiOwnsInput()) { this.dragging = true; canvas.setPointerCapture(e.pointerId); }
+      if (!state.walkMode || uiOwnsInput() || this.lookPointer !== null) return;
+      this.lookPointer = e.pointerId; this.lookX = e.clientX; this.lookY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
     }, options);
-    window.addEventListener('pointerup', () => this.dragging = false, options);
-    canvas.addEventListener('pointercancel', () => this.dragging = false, options);
+    const endLook = (e: PointerEvent) => { if (this.lookPointer === e.pointerId) this.lookPointer = null; };
+    window.addEventListener('pointerup', endLook, options);
+    canvas.addEventListener('pointercancel', endLook, options);
+    canvas.addEventListener('lostpointercapture', endLook, options);
     window.addEventListener('pointermove', e => {
-      if (state.walkMode && (this.dragging || document.pointerLockElement === canvas) && !uiOwnsInput()) {
-        this.yaw -= e.movementX * .003; this.pitch = T.MathUtils.clamp(this.pitch - e.movementY * .003, -1.38, 1.15);
-        if (e.movementX || e.movementY) this.leaveReadingPosition();
-        this.settle = 0;
-      }
+      const locked = document.pointerLockElement === canvas;
+      if (!state.walkMode || (!locked && this.lookPointer !== e.pointerId) || uiOwnsInput()) return;
+      const dx = locked ? e.movementX : e.clientX - this.lookX, dy = locked ? e.movementY : e.clientY - this.lookY;
+      this.lookX = e.clientX; this.lookY = e.clientY;
+      if (!dx && !dy) return;
+      this.yaw -= dx * .003; this.pitch = T.MathUtils.clamp(this.pitch - dy * .003, -1.38, 1.15);
+      this.leaveReadingPosition(); this.settle = 0;
     }, options);
     canvas.addEventListener('dblclick', () => {
       if (state.walkMode && !uiOwnsInput()) canvas.requestPointerLock?.()?.catch(() => {});
@@ -90,8 +103,8 @@ export class Controls {
     this.position.copy(physics.position);
   }
 
-  private clearInput() {
-    this.keys.clear(); this.dragging = false; this.touch.set(0, 0);
+  clearInput() {
+    this.keys.clear(); this.lookPointer = null; this.touch.set(0, 0);
     this.speed = this.motion.velocityX = this.motion.velocityZ = this.motion.turnRate = 0;
     this.physics?.stop();
   }
@@ -174,6 +187,18 @@ export class Controls {
     return true;
   }
 
+  followResearcher(person: AppState['person']) {
+    if (!this.state.walkMode) {
+      this.camera.getWorldDirection(this.forward);
+      if (Math.hypot(this.forward.x,this.forward.z) > .01) this.yaw = Math.atan2(-this.forward.x,-this.forward.z);
+      this.pitch = T.MathUtils.clamp(Math.asin(this.forward.y),-.24,.28);
+      this.motion.facingYaw = this.yaw;
+      this.state.cinematic = false;
+      this.setWalk(true);
+    }
+    this.setPerson(person);
+  }
+
   setWalk(value: boolean) {
     const previous = this.state.walkMode;
     this.state.walkMode = value; this.orbit.enabled = !value; this.clearInput(); this.transition = this.settle = 0;
@@ -196,9 +221,8 @@ export class Controls {
   setPerson(person: 'first' | 'third') {
     this.state.person = person; this.cut = true;
     if (person === 'first' && this.station && (this.reachStep || this.motion.touchTarget)) {
-      this.reachStep = undefined; this.motion.touchTarget = undefined; this.motion.action = null;
-      if (this.physics?.place(this.station.home.x, this.station.home.z)) this.position.copy(this.physics.position);
-      this.clearInput();
+      this.leaveReadingPosition();
+      this.motion.action = null;
     }
     this.motion.readingPanel = !!this.station && person === 'first';
     if (this.state.walkMode) this.updateCamera(0);
@@ -256,7 +280,7 @@ export class Controls {
       this.orbit.autoRotateSpeed = .35; this.orbit.update(dt); this.speed = 0;
       return;
     }
-    if ((this.keys.size || this.touch.lengthSq() || this.dragging || (this.speed > .025 && !this.reachStep)) && uiOwnsInput()) this.clearInput();
+    if ((this.keys.size || this.touch.lengthSq() || this.lookPointer !== null || (this.speed > .025 && !this.reachStep)) && uiOwnsInput()) this.clearInput();
     let f = Number(this.keys.has('w') || this.keys.has('arrowup')) - Number(this.keys.has('s') || this.keys.has('arrowdown')) + this.touch.y;
     let side = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft')) + this.touch.x;
     if (Math.hypot(f, side) > .10 && this.station) this.leaveReadingPosition();

@@ -27,6 +27,10 @@ try {
   assert.equal(await page.locator('#daySlider').isVisible(), false);
   steps.push('The default entrance opens first-person exploration on the pond deck; the guide stays folded.');
 
+  const perspective=page.locator('#quickPerson');
+  await perspective.tap();await page.waitForFunction(()=>window.__garden.getState().person==='third'&&window.__garden.stats().headVisible);
+  assert.ok(Math.hypot(...(await state()).position.map((v,i)=>v-entrance[i]))<.03);
+  await perspective.tap();await page.waitForFunction(()=>window.__garden.getState().person==='first'&&!window.__garden.stats().headVisible);
   const stick = await page.locator('#hdJoystick').boundingBox();
   assert.ok(stick && stick.width >= 80 && stick.x >= 0 && stick.y + stick.height <= 845);
   const cx = stick.x + stick.width / 2, cy = stick.y + stick.height / 2;
@@ -45,6 +49,7 @@ try {
   const settled = (await state()).position;
   assert.ok(Math.hypot(settled[0] - idle[0], settled[2] - idle[2]) < .025);
   steps.push('A real touch drag moves the capsule and releasing the stick settles both the body and the gait.');
+  steps.push('The touch HUD switches first and third person in place.');
   if(!process.env.SOFTWARE_RENDERING)await page.screenshot({ path: join(out, 'mobile-walk.png') });
 
   await page.locator('#guideToggle').tap();
@@ -81,6 +86,22 @@ try {
   assert.equal((await state()).walkMode, false);
   assert.equal(await page.locator('#hdJoystick').isVisible(), false);
   steps.push('The guide switches to third person, plays the sampling gesture, and returns to orbit.');
+
+  await perspective.tap();await page.waitForFunction(()=>window.__garden.getState().person==='third');
+  const camera=()=>page.evaluate(()=>window.__garden.stats().camera);
+  const lookFinger={x:260,y:335,id:2,radiusX:4,radiusY:4,force:.8};
+  const jointStart=(await state()).position;
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touchPoint(cx,cy)]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touchPoint(cx,cy),lookFinger]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[touchPoint(cx,cy-stick.height*.25),{...lookFinger,x:194}]});
+  await page.waitForFunction(([x,,z])=>{const p=window.__garden.stats().position;return Math.hypot(p[0]-x,p[2]-z)>.22;},jointStart);
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[touchPoint(cx,cy-stick.height*.25)]});
+  await page.waitForFunction(()=>window.__garden.stats().activity==='idle');
+  const released=await camera();
+  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...lookFinger,x:108}]});
+  await page.waitForFunction(([x,,z])=>{const p=window.__garden.stats().camera;return Math.hypot(p[0]-x,p[2]-z)>.20;},released);
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  steps.push('Two touches steer and turn independently; releasing the walking stick leaves the look finger active.');
   assert.deepEqual(errors, []);
   writeFileSync(join(out, 'mobile.json'), JSON.stringify({ target: target.href, entrance, settled, guide, steps, errors }, null, 2));
   console.log(JSON.stringify({ entrance, settled, steps, errors }));

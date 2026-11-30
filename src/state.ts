@@ -1,6 +1,6 @@
 export type Quality = 'auto' | 'high' | 'performance' | 'photo';
-export interface AppState { view: string; weather: string; quality: Quality; day: number; time: number; scenario: string; layers: Record<string, boolean>; walkMode: boolean; person: 'first' | 'third'; tour: boolean; cinematic: boolean; photo: boolean; labels: boolean; overlay: boolean; sundial: boolean; mode:'spatial'|'systems'|'flow' }
-export function createState(): AppState { return { view: 'overview', weather: 'clear', quality: 'auto', day: 46, time: .44, scenario: 'normal', layers: { base: true, crop: true, compute: true, network: true, water: true, sensors:true, robotics:true, actuators:true, irrigation:true, waterloop:true }, walkMode: false, person: 'third', tour: false, cinematic: false, photo: false, labels: true, overlay: false, sundial: false, mode:'spatial' }; }
+export interface AppState { view: string; weather: string; quality: Quality; day: number; time: number; scenario: string; layers: Record<string, boolean>; walkMode: boolean; person: 'first' | 'third'; tour: boolean; cinematic: boolean; photo: boolean; overlay: boolean; sundial: boolean; mode:'spatial'|'systems'|'flow' }
+export function createState(): AppState { return { view: 'overview', weather: 'clear', quality: 'auto', day: 46, time: .44, scenario: 'normal', layers: { base: true, crop: true, compute: true, network: true, water: true, sensors:true, robotics:true, actuators:true, irrigation:true, waterloop:true }, walkMode: false, person: 'third', tour: false, cinematic: false, photo: false, overlay: false, sundial: false, mode:'spatial' }; }
 export interface Obstacle { min: number[]; max: number[]; name?: string }
 export function createCollision(boxes: Obstacle[]) {
   const obstacles = boxes.filter(b => b.min[1] < .7 && b.max[1] > .85);
@@ -15,10 +15,16 @@ export function createCollision(boxes: Obstacle[]) {
   }
   return { isFree, resolve };
 }
+/** Movement follows the physical WASD cluster even with another keyboard layout selected. */
+export function controlKey(code: string, key: string) {
+  if (/^Key[WASD]$/.test(code)) return code.slice(3).toLowerCase();
+  return key.toLowerCase();
+}
 export function shortcut(key: string, state: AppState): string {
   const k = key.toLowerCase();
-  if (state.walkMode && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) return 'move';
-  return ({ g: 'walk', v: 'person', w: 'weather', d: 'drawer', c: 'cinematic', s: 'snapshot', h: 'photo', f: 'fullscreen', r: 'reset', y: 'sundial', t: 'tour', l: 'labels', '?': 'help', escape: 'escape' } as Record<string, string>)[k] || '';
+  if (['w','a','s','d'].includes(k)) return 'move';
+  if (state.walkMode && ['arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)) return 'move';
+  return ({ g: 'walk', v: 'person', c: 'cinematic', p: 'snapshot', h: 'photo', f: 'fullscreen', r: 'reset', y: 'sundial', t: 'tour', '?': 'help', escape: 'escape' } as Record<string, string>)[k] || '';
 }
 export function growth(day: number) { return day < 8 ? .24 + .035 * day : day < 35 ? .5 + (day - 8) * .018 : day < 52 ? .986 + (day - 35) * .0035 : 1.045; }
 export function growthTransform(position: number[], scale: number[], factor: number) { return { position:[position[0],position[1]*factor+.45*(1-factor),position[2]],scale:[scale[0],scale[1]*factor,scale[2]] }; }

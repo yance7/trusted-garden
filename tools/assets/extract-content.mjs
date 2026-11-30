@@ -16,7 +16,7 @@ function literal(name, scenario = 'normal') {
   throw new Error(`Unterminated ${name}`);
 }
 mkdirSync('src', { recursive: true });
-writeFileSync('src/content.json', JSON.stringify({ views: literal('views'), data: literal('DATA'), scenarios: Object.fromEntries(['normal','drought','oxygen','nutrient'].map(s => [s,literal('DATA',s)])), weather: literal('WEATHER'), labels: literal('labelData') }, null, 2));
+writeFileSync('src/content.json', JSON.stringify({ views: literal('views'), data: literal('DATA'), scenarios: Object.fromEntries(['normal','drought','oxygen','nutrient'].map(s => [s,literal('DATA',s)])), weather: literal('WEATHER') }, null, 2));
 // Preserve authored content and the existing interface; replace rendering scripts only.
 let page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 page = page.replace(/<title>.*?<\/title>/, '<title>Trusted Garden — V0.8 HD · Intelligent Reference Farm</title>');

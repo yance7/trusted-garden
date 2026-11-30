@@ -69,12 +69,36 @@ export function createTechnician() {
   add(oval(.087, .117, .085), neck, [0, .15, .002], 2, true);
   add(oval(.066, .047, .071), neck, [0, .085, .020], 2, true);
   add(oval(.018, .028, .019), neck, [0, .145, .086], 2, true);
-  add(oval(.062,.064,.024),neck,[0,.150,-.070],8,true);
+  // A continuous cropped hairline descends to the nape beneath the cap.
+  const hairline = new T.SphereGeometry(1,32,15,0,Math.PI*2,0,Math.PI*.72);
+  const scalp = hairline.attributes.position, scalpNormals = hairline.attributes.normal, direction = new T.Vector3();
+  for(let i=0;i<scalp.count;i++){
+    const angle=Math.atan2(scalp.getX(i),scalp.getZ(i));
+    const topToHem=1-hairline.attributes.uv.getY(i);
+    const hem=1.70-.43*Math.cos(angle)+.027*Math.sin(5*angle);
+    const polar=topToHem*hem, x=Math.sin(polar)*Math.sin(angle), y=Math.cos(polar), z=Math.sin(polar)*Math.cos(angle);
+    scalp.setXYZ(i,.089*x,.15+.12*y,.002+.087*z);
+    direction.set(x/.089,y/.12,z/.087).normalize();
+    scalpNormals.setXYZ(i,direction.x,direction.y,direction.z);
+  }
+  add(hairline,neck,[0,0,0],8,true);
   add(oval(.024,.004,.006),neck,[0,.119,.078],8,true);
   for (const x of [-1, 1]) { add(oval(.015, .025, .014), neck, [x * .087, .145, 0], 2, true); add(oval(.018, .007, .006), neck, [x * .033, .167, .077], 7, true); add(softBox(.04, .005, .005, .001), neck, [x * .034, .184, .076], 4, true); }
   add(oval(.092, .062, .091), neck, [0, .235, -.003], 8, true);
   add(softBox(.19, .014, .12, .012), neck, [0, .205, .051], 8, true);
   add(softBox(.045, .017, .01, .004), neck, [0, .248, .086], 6, true);
+  // Reinforced seams follow the cap dome and sit beneath its crown button.
+  for(const angle of [-.82,.82,2.3,-2.3]){
+    const pts=[.18,.50,.83,1.14,1.47].map(t=>new T.Vector3(
+      Math.sin(angle)*.093*Math.sin(t),.235+.062*Math.cos(t),-.003+Math.cos(angle)*.092*Math.sin(t)));
+    add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),10,.0015,5,false),neck,[0,0,0],4,true);
+  }
+  add(oval(.009,.004,.009),neck,[0,.298,-.003],4,true);
+  // Gusseted rear vest pocket, drainage eyelets and a working zipper pull.
+  add(softBox(.16,.075,.025,.008),chest,[0,.014,-.124],0);
+  add(softBox(.17,.022,.028,.004).rotateX(-.12),chest,[0,.048,-.13],3);
+  for(const x of [-.055,.055])add(new T.CylinderGeometry(.004,.004,.004,8).rotateX(Math.PI/2),chest,[x,-.01,-.137],5);
+  add(new T.TorusGeometry(.007,.002,6,12),chest,[.002,.250,.15],5);
   for (const [shoulder, elbow, wrist, hip, knee, ankle] of [[shoulderL, elbowL, wristL, hipL, kneeL, ankleL], [shoulderR, elbowR, wristR, hipR, kneeR, ankleR]]) {
     const side=shoulder===shoulderL?1:-1;
     add(garment([[-.286,.046],[-.258,.055],[-.226,.062],[-.209,.057],[-.167,.065],[-.094,.069],[-.035,.077],[.015,.069],[.052,.047],[.064,.012]],.93,side),shoulder,[0,0,0],0);
@@ -94,8 +118,25 @@ export function createTechnician() {
     add(softBox(.12, .022, .24, .008), ankle, [0, -.076, .055], 5);
     for (let j = 0; j < 3; j++) add(softBox(.066, .008, .01, .002), ankle, [0, .014 + j * .017, .14], 6);
   }
-  add(softBox(.172, .019, .23, .012).rotateX(-.65), elbowR, [0, -.27, .128], 5);
-  add(softBox(.152, .005, .20, .007).rotateX(-.65), elbowR, [0, -.258, .124], 7);
+  // Mount the field computer and all its face details in one local coordinate system.
+  function tabletPart(geometry, position, material) {
+    geometry.translate(...position).rotateX(-.65);
+    add(geometry,elbowR,[0,-.27,.128],material);
+  }
+  tabletPart(softBox(.172,.019,.23,.009),[0,0,0],4);
+  tabletPart(softBox(.158,.006,.212,.003),[0,.011,0],5);
+  tabletPart(softBox(.138,.003,.177,.001),[0,.015,.003],7);
+  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+    if((row===0&&col===3)||(row===3&&col===0))continue;
+    tabletPart(new T.BoxGeometry(.021,.0009,.021),[-.043+col*.029,.0172,-.054+row*.029],row===2&&col===1?3:0);
+  }
+  tabletPart(new T.BoxGeometry(.096,.001,.004),[0,.0172,.067],6);
+  for(const x of [-.076,.076])for(const z of [-.101,.101])
+    tabletPart(new T.CylinderGeometry(.003,.003,.002,6),[x,.015,z],4);
+  // A shock-resistant field watch sits over the left cuff.
+  add(softBox(.084,.021,.053,.006),wristL,[.001,.018,-.003],4);
+  add(softBox(.038,.027,.010,.004),wristL,[.012,.018,-.034],5);
+  add(softBox(.029,.019,.003,.001),wristL,[.012,.018,-.041],7);
   add(new T.CylinderGeometry(.009, .009, .128, 12), wristL, [.026, -.122, .012], 5);
   add(new T.CylinderGeometry(.012, .012, .025, 12), wristL, [.026, -.063, .012], 3);
   const byMaterial = materials.map((_, index) => mergeGeometries(pieces.filter(p => p.material === index).map(p => p.geo), false));
