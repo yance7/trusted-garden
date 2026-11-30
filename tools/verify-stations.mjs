@@ -7,6 +7,7 @@ import { stations } from '../src/stations.ts';
 
 const target = process.argv[2] || 'http://127.0.0.1:4175/';
 const out = process.env.EVIDENCE_DIR || 'evidence/stations';
+const software=!!process.env.SOFTWARE_RENDERING;
 mkdirSync(out, { recursive:true });
 const browser = await chromium.launch(launchOptions);
 try {
@@ -84,7 +85,18 @@ try {
       await page.waitForFunction(()=>window.__screenProbe.painted);
     }
     await changeProbe(true);
-    const {data,info}=await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    async function capturePixels(){
+      if(!software)return page.screenshot();
+      // The farm's PNG reads the final WebGL buffer; it also works on headless software display servers.
+      const [download]=await Promise.all([page.waitForEvent('download',{timeout:180000}),
+        page.evaluate(()=>document.getElementById('v7Shot').click())]);
+      const stream=await download.createReadStream(),parts=[];
+      for await(const part of stream)parts.push(part);
+      return Buffer.concat(parts);
+    }
+    const {data,info}=await sharp(await capturePixels()).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    // Save the raw visibility probe for the CI artifact without asking its display server to composite another frame.
+    if(software)await sharp(data,{raw:{width:info.width,height:info.height,channels:info.channels}}).png().toFile(join(out,`device-${station.id}-probe.png`));
     const mask=new Uint8Array(info.width*info.height);
     for(let i=0;i<mask.length;i++){
       const r=data[i*3],g=data[i*3+1],b=data[i*3+2];
@@ -101,7 +113,7 @@ try {
       if(size>=6)marks++;
     }
     await changeProbe(false);
-    await page.screenshot({path:join(out,`device-${station.id}.png`)});
+    if(!software)await page.screenshot({path:join(out,`device-${station.id}.png`)});
     if (marks<4) physicalFailures.push(`${station.id} has only ${marks}/5 visible instrument marks`);
     const camera=await page.evaluate(()=>window.__garden.stats().camera);
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
@@ -167,9 +179,9 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
   await page.setViewportSize({width:390,height:780});
   assert.ok(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth && el.scrollWidth<=el.clientWidth+1));
-  await dialog.screenshot({path:join(out,'vision-mobile-zh.png')});
+  if(!software)await dialog.screenshot({path:join(out,'vision-mobile-zh.png')});
   await click('[data-language]');await page.setViewportSize({width:1152,height:790});
-  await record('file-eye');await dialog.screenshot({path:join(out,'vision-en.png')});
+  await record('file-eye');if(!software)await dialog.screenshot({path:join(out,'vision-en.png')});
   checks.push('three genuine photographs and overlays, keyboard comparison, mobile layout, language switch, per-sample review');
 
   await click('[data-go="log"]');await record('signoff');

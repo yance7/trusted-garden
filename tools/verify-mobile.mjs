@@ -45,7 +45,7 @@ try {
   const settled = (await state()).position;
   assert.ok(Math.hypot(settled[0] - idle[0], settled[2] - idle[2]) < .025);
   steps.push('A real touch drag moves the capsule and releasing the stick settles both the body and the gait.');
-  await page.screenshot({ path: join(out, 'mobile-walk.png') });
+  if(!process.env.SOFTWARE_RENDERING)await page.screenshot({ path: join(out, 'mobile-walk.png') });
 
   await page.locator('#guideToggle').tap();
   assert.equal(await page.locator('#guideToggle').getAttribute('aria-expanded'), 'true');
@@ -53,7 +53,7 @@ try {
   for (const anchor of ['map', 'research', 'weather', 'tools']) assert.ok(await page.locator('.guide-index a[href="#guide-' + anchor + '"]').isVisible());
   const guide = await page.locator('#fieldGuide').boundingBox();
   assert.ok(guide && guide.x >= -1 && guide.x + guide.width <= 391 && guide.y >= -1 && guide.y + guide.height <= 845);
-  await page.screenshot({ path: join(out, 'mobile-guide.png') });
+  if(!process.env.SOFTWARE_RENDERING)await page.screenshot({ path: join(out, 'mobile-guide.png') });
   await page.keyboard.down('w');
   await page.evaluate(() => window.__garden.measureFrames(12));
   await page.keyboard.up('w');
@@ -62,14 +62,19 @@ try {
   steps.push('The open guide fits the viewport, hides the stick, and captures movement keys.');
 
   await page.locator('#v8Third').tap();
-  await page.locator('#sampleHere').tap();
-  await page.waitForFunction(() => window.__garden.stats().activity === 'crouch-sample' && window.__garden.stats().headVisible);
-  await page.waitForFunction(() => {
-    const progress=window.__garden.stats().actionProgress;
-    return progress === undefined || (progress >= .44 && progress <= .67);
+  await page.evaluate(()=>{
+    window.__observedSamplingPose=false;
+    function observe(){
+      const {activity,headVisible,actionProgress}=window.__garden.stats();
+      if(activity==='crouch-sample' && headVisible && actionProgress>=.44 && actionProgress<=.67){window.__observedSamplingPose=true;return;}
+      requestAnimationFrame(observe);
+    }
+    requestAnimationFrame(observe);
   });
+  await page.locator('#sampleHere').tap();
+  await page.waitForFunction(()=>window.__observedSamplingPose);
   assert.equal(await page.locator('#fieldGuide').isVisible(), false);
-  await page.screenshot({ path: join(out, 'mobile-sample.png') });
+  if(!process.env.SOFTWARE_RENDERING)await page.screenshot({ path: join(out, 'mobile-sample.png') });
   await page.locator('#guideToggle').tap();
   await page.locator('#v8Exit').tap();
   await page.locator('#guideClose').tap();

@@ -80,7 +80,7 @@ try {
   assert.equal((await page.evaluate(() => window.__garden.stats())).headVisible, false);
   await page.keyboard.press('g'); assert.equal((await state()).walkMode, false); steps.push('walk and first-person shortcut priority');
   await press('#guideToggle'); await press('[data-view="overview"]'); await press('#guideClose'); await page.waitForTimeout(1600);
-  await page.screenshot({ path: `${out}/hd-overview.png` });
+  if(!software)await page.screenshot({ path: `${out}/hd-overview.png` });
   const stats = await page.evaluate(() => window.__garden.stats());
   assert.ok(stats.triangles > 0); assert.ok(stats.meshes > 0); assert.deepEqual(errors, []);
   const failPage=await context.newPage();await failPage.route('**/assets/manifest.json',route=>route.fulfill({status:503,body:'unavailable'}));
