@@ -25,10 +25,18 @@ jobs:
             script: verify-hd
             query: ''
             args: ''
-          - check: In-world instrument visibility and clicks
+          - check: Field and greenhouse screen visibility and clicks
             script: verify-stations
             query: ''
-            args: '--screens-only'
+            args: '--screens-only soil aquaponics'
+          - check: Wall display visibility and clicks
+            script: verify-stations
+            query: ''
+            args: '--screens-only crop pond vision'
+          - check: Inspection desk and traceability screen visibility and clicks
+            script: verify-stations
+            query: ''
+            args: '--screens-only control log'
           - check: Research decisions and persisted inspection
             script: verify-stations
             query: ''

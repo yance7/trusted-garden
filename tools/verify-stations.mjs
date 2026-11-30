@@ -9,6 +9,9 @@ const target = process.argv[2] || 'http://127.0.0.1:4175/';
 const out = process.env.EVIDENCE_DIR || 'evidence/stations';
 const software=!!process.env.SOFTWARE_RENDERING;
 const screenOnly=process.argv.includes('--screens-only'), workflowOnly=process.argv.includes('--workflow-only');
+const requestedScreens = screenOnly ? process.argv.slice(process.argv.indexOf('--screens-only') + 1) : [];
+const physicalStations = requestedScreens.length ? stations.filter(station => requestedScreens.includes(station.id)) : stations;
+if (requestedScreens.length) assert.equal(physicalStations.length, requestedScreens.length, 'Expected known, unique screen IDs');
 mkdirSync(out, { recursive:true });
 const browser = await chromium.launch(launchOptions);
 try {
@@ -73,7 +76,7 @@ try {
   assert.equal(new Set(surfaces.map(s=>s.hash)).size,7);
   checks.push('seven distinct instrument consoles and independently painted device textures');
   const physical=[], physicalFailures=[];
-  for(const station of workflowOnly?[]:stations) {
+  for(const station of workflowOnly?[]:physicalStations) {
     await switchTo(station.id);await click('[data-close]');await dialog.waitFor({state:'hidden'});
     // The authored first-person inspection camera holds steady throughout the touch gesture.
     await page.evaluate(()=>window.__garden.measureFrames(1));
