@@ -246,7 +246,7 @@ export class Controls {
     this.cut = false;
   }
 
-  update(dt: number) {
+  update(dt: number, elapsed = dt) {
     if (!this.state.walkMode) {
       if (this.transition) {
         const a = 1 - Math.exp(-dt * 5); this.camera.position.lerp(this.targetPosition, a); this.orbit.target.lerp(this.targetLook, a);
@@ -261,8 +261,13 @@ export class Controls {
     let side = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft')) + this.touch.x;
     if (Math.hypot(f, side) > .10 && this.station) this.leaveReadingPosition();
     if (this.motion.action) {
-      this.actionTime += dt;
-      this.motion.actionProgress = Math.min(1, this.actionTime / duration[this.motion.action]);
+      const length=duration[this.motion.action];
+      const previousFrame=this.actionTime;
+      this.actionTime += elapsed;
+      // Keep the point of contact visible for one frame even if a slow renderer misses the entire reach.
+      const contactTime=length*.5;
+      const poseTime=previousFrame<contactTime && this.actionTime>=contactTime ? contactTime : this.actionTime;
+      this.motion.actionProgress = Math.min(1, poseTime / length);
       if (this.motion.actionProgress >= 1 || Math.hypot(f, side) > .22) {
         if (this.motion.action === 'touch' && this.motion.touchTarget && this.station && this.state.person === 'third') {
           this.reachStep = { x: this.station.home.x, z: this.station.home.z, returning: true, elapsed: 0 };

@@ -108,7 +108,7 @@ export class Environment {
   private applyQuality() {
     const perf = this.quality === 'performance';
     this.ao.enabled = !perf && !this.autoLite;
-    const size = perf || this.autoLite ? 2048 : 3072;
+    const size = perf ? 1024 : this.autoLite ? 2048 : 3072;
     if (this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.set(size, size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.needsUpdate = true; this.width = 0;
   }
@@ -213,5 +213,10 @@ export class Environment {
     this.sky.material.uniforms.time.value+=dt;
     if (this.rain.visible) this.rainTime.value+=dt*(state.weather==='storm'?12.8:8.3);
   }
-  render() { this.composer.render(); }
+  render() {
+    if(this.quality==='performance'||this.autoLite){
+      // Without ambient occlusion, WebGL applies the same tone mapping directly to the output buffer.
+      this.renderer.setRenderTarget(null);this.renderer.render(this.scene,this.camera);
+    } else this.composer.render();
+  }
 }

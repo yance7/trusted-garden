@@ -57,6 +57,7 @@ try {
   await page.locator('#daySlider').fill('46');await page.locator('#daySlider').dispatchEvent('input');
   await page.locator('#v7Tod').fill('44');await page.locator('#v7Tod').dispatchEvent('input');steps.push('time and growth');
   await press('#v7Photo');assert.equal((await state()).photo,true);await press('#v7ExitPhoto');assert.equal((await state()).photo,false);steps.push('photo mode');
+  await frame();
   const expected=await page.evaluate(()=>window.__garden.stats().canvas);
   const [download]=await Promise.all([page.waitForEvent('download',{timeout:software?180000:30000}),press('#v7Shot')]);
   assert.match(download.suggestedFilename(),/\.png$/);await download.saveAs(`${out}/snapshot.png`);

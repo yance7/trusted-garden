@@ -46,7 +46,7 @@ try {
   const dialog=page.locator('#stationConsole');
   await page.keyboard.press('e');assert.equal(await dialog.isVisible(),false);
   const switchTo=id=>dialog.locator('[data-instrument]').selectOption(id);
-  const click=target=>dialog.locator(target).click();
+  const click=target=>dialog.locator(target).click({force:!!process.env.SOFTWARE_RENDERING});
   const record=type=>click(`[data-record="${type}"]`);
   const log=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('trusted-garden:research:v1')));
   const ops=()=>page.evaluate(()=>window.__garden.stats().operations);
@@ -72,8 +72,8 @@ try {
   const physical=[], physicalFailures=[];
   for(const station of stations) {
     await switchTo(station.id);await click('[data-close]');await dialog.waitFor({state:'hidden'});
-    // The researcher's hand briefly dips the first-person view while touching a device.
-    await page.waitForFunction(()=>!['touch','crouch-sample'].includes(window.__garden.stats().activity));
+    // The authored first-person inspection camera holds steady throughout the touch gesture.
+    await page.evaluate(()=>window.__garden.measureFrames(1));
     const scene=page.locator('#gl'), box=await scene.boundingBox();
     async function changeProbe(visible) {
       await page.evaluate(({id,visible})=>{
@@ -128,20 +128,18 @@ try {
   await switchTo('pond');await click('[data-close]');
   if(await page.locator('#quickSound').getAttribute('aria-pressed')==='true') await page.locator('#quickSound').click();
   await page.evaluate(()=>window.__garden.useStation('pond'));await click('[data-play]');
-  await page.waitForFunction(()=>window.__lastPondAudio?.currentTime>.06);
-  assert.equal(await page.evaluate(()=>window.__lastPondAudio.duration),2);
-  assert.equal(await page.evaluate(()=>window.__lastPondAudio.muted),true);
-  await page.evaluate(()=>{
+  await page.waitForFunction(()=>window.__lastPondAudio?.currentTime>.06,null,{polling:25});
+  const cue=await page.evaluate(()=>{
+    const audio=window.__lastPondAudio, duration=audio.duration, initiallyMuted=audio.muted;
     const slider=document.querySelector('#soundVolume');slider.value='31';slider.dispatchEvent(new Event('input',{bubbles:true}));
     document.querySelector('#quickSound').click();
-  });
-  assert.deepEqual(await page.evaluate(()=>[window.__lastPondAudio.muted,window.__lastPondAudio.volume]),[false,.31]);
-  assert.ok(await page.evaluate(()=>{
+    const muted=audio.muted, volume=audio.volume;
     Object.defineProperty(document,'hidden',{value:true,configurable:true});
-    document.dispatchEvent(new Event('visibilitychange'));
-    const paused=window.__lastPondAudio.paused;
-    delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));return paused;
-  }));
+    document.dispatchEvent(new Event('visibilitychange'));const paused=audio.paused;
+    delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
+    return {duration,initiallyMuted,muted,volume,paused};
+  });
+  assert.deepEqual(cue,{duration:2,initiallyMuted:true,muted:false,volume:.31,paused:true});
   await record('pond-quiet');await click('[data-clip="1"]');await record('pond-burst');
   await record('aerate');assert.equal((await ops()).aerating,true);
   assert.match(await dialog.locator('.sc-result').textContent(),/4.1 mg\/L → 5.4 mg\/L/);

@@ -91,10 +91,12 @@ async function boot(){
     onClose:()=>{if(ui?.entered)canvas.focus();},
     getSound:()=>sound.preferences
   });
-  function snapshot(){
-    environment.render();
+  let snapshotPending=false;
+  function snapshot(){snapshotPending=true;}
+  function saveRenderedFrame(){
+    const width=canvas.width,height=canvas.height,view=state.view;
     canvas.toBlob(blob=>{if(!blob)return;const link=document.createElement('a'),url=URL.createObjectURL(blob);
-      link.href=url;link.download=`trusted-garden-${state.view}-${canvas.width}x${canvas.height}.png`;link.click();
+      link.href=url;link.download=`trusted-garden-${view}-${width}x${height}.png`;link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1500);
     },'image/png');
   }
@@ -156,13 +158,16 @@ async function boot(){
   byId<HTMLButtonElement>('enterBtn').disabled=byId<HTMLButtonElement>('inspectEntry').disabled=false;loading.style.display='none';
   document.addEventListener('visibilitychange',()=>{previous=lastRender=performance.now();});
   renderer.setAnimationLoop(now=>{
-    const dt=Math.min(.05,Math.max(.001,(now-previous)/1000));previous=now;
+    const elapsed=Math.max(0,(now-previous)/1000),dt=Math.min(.16,elapsed);previous=now;
     const localView=ui.currentLocation();
     if(localView!==lastView){lastView=localView;world.delivery.prioritize(localView);}
     if(state.sundial&&!reducedMotion.matches)state.time=(state.time+dt/80)%1;
-    controls.update(dt);
+    controls.update(dt,elapsed);
     character.root.visible=state.layers.base;character.update(controls.position,controls.yaw,controls.speed,dt,state.walkMode&&state.person==='first',now/1000,controls.motion);
-    if(state.walkMode){environment.setShadowFocus(controls.position);walkShadow+=dt;if(walkShadow>1/12){renderer.shadowMap.needsUpdate=true;walkShadow=0;}}
+    if(state.walkMode){environment.setShadowFocus(controls.position);walkShadow+=dt;
+      const animating=controls.speed>.02 || !!controls.motion.action;
+      if(walkShadow>(animating?1/12:1)){renderer.shadowMap.needsUpdate=true;walkShadow=0;}
+    }
     else environment.setShadowFocus(null);
     world.update(state,now/1000,state.walkMode?controls.position:undefined,operations);environment.update(state,dt);ui.update(dt,camera);
     if(ui.entered){sound.update(camera,state.weather,state.scenario,operations);nearElapsed+=dt;if(nearElapsed>.12){nearElapsed=0;stationConsole.updateNearby(state.walkMode&&!ui.guideOpen&&!state.photo?controls.position:null);}}
@@ -177,6 +182,8 @@ async function boot(){
     prevQuality=state.quality;renderCount++;if(now-fpsWindow>=1000){renderFps=Math.round(renderCount*1000/(now-fpsWindow));renderCount=0;fpsWindow=now;}
     for(let i=samplers.length-1;i>=0;i--){const sampler=samplers[i];sampler.frames.push(frameMs);if(--sampler.remaining===0){samplers.splice(i,1);sampler.resolve(sampler.frames);}}
     renderer.info.reset();environment.render();
+    // Read immediately after the normal render, before WebGL releases its drawing buffer.
+    if(snapshotPending){snapshotPending=false;saveRenderedFrame();}
   });
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();world.delivery.dispose();renderer.setAnimationLoop(null);sound.dispose();loadFailure(t('Graphics interrupted','图形环境已中断'));});
   window.addEventListener('pagehide',e=>{if(!e.persisted){renderer.setAnimationLoop(null);unsubscribe();stationConsole.dispose();sound.dispose();controls.dispose();character.dispose();world.dispose();}},{once:true});

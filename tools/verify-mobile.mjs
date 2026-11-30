@@ -10,6 +10,7 @@ const browser = await chromium.launch(launchOptions);
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   const page = await context.newPage(), errors = [], steps = [];
+  if(process.env.SOFTWARE_RENDERING)page.setDefaultTimeout(120000);
   const input = await context.newCDPSession(page);
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
