@@ -154,30 +154,38 @@ try {
   await switchTo('pond');await click('[data-close]');
   if(await page.locator('#quickSound').getAttribute('aria-pressed')==='true') await tap(page.locator('#quickSound'));
   await page.evaluate(()=>window.__garden.useStation('pond'));
-  // Observe the actual media clock and operate the controls inside its event. A slow
-  // renderer can otherwise finish this entire two-second clip between automation calls.
+  // Exercise sound preferences from the media element's actual playing event.
+  // It starts muted, so the test does not depend on a silent output clock advancing.
   await page.evaluate(()=>{
+    window.__cueTrace=[];
     window.__observePondAudio=audio=>{
       delete window.__observePondAudio;
+      for(const type of ['loadedmetadata','playing','pause','timeupdate','ended','error']){
+        audio.addEventListener(type,()=>window.__cueTrace.push([type,audio.currentTime,audio.readyState,audio.error?.message]));
+      }
+      window.__cueTrace.push(['play',audio.src,audio.muted,document.hidden]);
       function sample(){
-        if(audio.currentTime<=.06)return;
-        audio.removeEventListener('timeupdate',sample);
-        const duration=audio.duration, initiallyMuted=audio.muted;
+        const duration=audio.duration, initiallyMuted=audio.muted, started=!audio.paused;
         const slider=document.querySelector('#soundVolume');slider.value='31';slider.dispatchEvent(new Event('input',{bubbles:true}));
         document.querySelector('#quickSound').click();
         const muted=audio.muted, volume=audio.volume;
         Object.defineProperty(document,'hidden',{value:true,configurable:true});
         document.dispatchEvent(new Event('visibilitychange'));const paused=audio.paused;
         delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
-        window.__playedPondCue={duration,initiallyMuted,muted,volume,paused};
+        window.__playedPondCue={duration,initiallyMuted,muted,volume,paused,started};
       }
-      audio.addEventListener('timeupdate',sample);sample();
+      audio.addEventListener('playing',sample,{once:true});
     };
   });
-  if(software)await dialog.locator('[data-play]').evaluate(button=>button.click());else await click('[data-play]');
-  await page.waitForFunction(()=>!!window.__playedPondCue,null,{polling:25});
+  await click('[data-play]');
+  try{
+    await page.waitForFunction(()=>!!window.__playedPondCue,null,{polling:25});
+  }catch(error){
+    console.error('Pond audio events',await page.evaluate(()=>({trace:window.__cueTrace,paused:window.__lastPondAudio?.paused,muted:window.__lastPondAudio?.muted,notice:document.querySelector('.sc-announcement')?.textContent})));
+    throw error;
+  }
   const cue=await page.evaluate(()=>window.__playedPondCue);
-  assert.deepEqual(cue,{duration:2,initiallyMuted:true,muted:false,volume:.31,paused:true});
+  assert.deepEqual(cue,{duration:2,initiallyMuted:true,muted:false,volume:.31,paused:true,started:true});
   await record('pond-quiet');await click('[data-clip="1"]');await record('pond-burst');
   await record('aerate');assert.equal((await ops()).aerating,true);
   assert.match(await dialog.locator('.sc-result').textContent(),/4.1 mg\/L → 5.4 mg\/L/);

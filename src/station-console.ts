@@ -135,8 +135,14 @@ export function mountStationConsole(options: ConsoleOptions = {}) {
     if (focus) { options.onFocus?.(station); updateNearby({x:station.eye[0],z:station.eye[2]}); }
     else { options.onOpenInPlace?.(station); updateNearby(nearPosition); }
   }
-  const close = () => { if (dialog.open) dialog.close(); };
+  const close = () => {
+    if (!dialog.open) return;
+    stopAudio();
+    dialog.close();
+  };
   dialog.addEventListener('close', () => {
+    // Native close events are queued. A new instrument can already be open.
+    if (dialog.open) return;
     stopAudio(); confirmReset = false; updateNearby(nearPosition);
     if (trigger?.isConnected && !trigger.closest('[hidden]')) trigger.focus({preventScroll:true});
     options.onClose?.();
