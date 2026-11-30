@@ -25,10 +25,14 @@ jobs:
             script: verify-hd
             query: ''
             args: ''
-          - check: Research stations and persisted inspection
+          - check: In-world instrument visibility and clicks
             script: verify-stations
             query: ''
-            args: ''
+            args: '--screens-only'
+          - check: Research decisions and persisted inspection
+            script: verify-stations
+            query: ''
+            args: '--workflow-only'
           - check: Touch controls
             script: verify-mobile
             query: '?quality=performance&textureBudgetMB=8'
@@ -64,7 +68,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.script }}-evidence
+          name: ${{ matrix.check }}-evidence
           path: evidence/ci
           if-no-files-found: ignore
 

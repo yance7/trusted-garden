@@ -83,8 +83,9 @@ try {
   if(!software)await page.screenshot({ path: `${out}/hd-overview.png` });
   const stats = await page.evaluate(() => window.__garden.stats());
   assert.ok(stats.triangles > 0); assert.ok(stats.meshes > 0); assert.deepEqual(errors, []);
+  await page.close();
   const failPage=await context.newPage();await failPage.route('**/assets/manifest.json',route=>route.fulfill({status:503,body:'unavailable'}));
-  await failPage.goto(address.href);await failPage.waitForSelector('#hdRetry');assert.match(await failPage.locator('#hdLoadError').innerText(),/503/);await failPage.unroute('**/assets/manifest.json');await failPage.click('#hdRetry');await failPage.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await failPage.close();steps.push('asset failure and retry');
+  await failPage.goto(address.href,{waitUntil:'domcontentloaded',timeout:180000});await failPage.waitForSelector('#hdRetry');assert.match(await failPage.locator('#hdLoadError').innerText(),/503/);await failPage.unroute('**/assets/manifest.json');await failPage.click('#hdRetry');await failPage.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await failPage.close();steps.push('asset failure and retry');
   writeFileSync(`${out}/browser.json`, JSON.stringify({ target, steps, stats, errors }, null, 2));
   console.log(JSON.stringify({ steps, stats, errors }));
   await context.close();

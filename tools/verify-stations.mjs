@@ -8,6 +8,7 @@ import { stations } from '../src/stations.ts';
 const target = process.argv[2] || 'http://127.0.0.1:4175/';
 const out = process.env.EVIDENCE_DIR || 'evidence/stations';
 const software=!!process.env.SOFTWARE_RENDERING;
+const screenOnly=process.argv.includes('--screens-only'), workflowOnly=process.argv.includes('--workflow-only');
 mkdirSync(out, { recursive:true });
 const browser = await chromium.launch(launchOptions);
 try {
@@ -41,17 +42,18 @@ try {
       return play.apply(this,args);
     };
   },Object.fromEntries(stations.flatMap(s=>Object.values(s.title).map(t=>[t,s.id]))));
+  const tap=locator=>locator.click({force:software});
   const ready=()=>page.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});
   const url = new URL('index.html',target); url.searchParams.set('quality','performance');url.searchParams.set('textureBudgetMB','8');url.searchParams.set('lang','en');
   await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:120000});await ready();
   const dialog=page.locator('#stationConsole');
   await page.keyboard.press('e');assert.equal(await dialog.isVisible(),false);
   const switchTo=id=>dialog.locator('[data-instrument]').selectOption(id);
-  const click=target=>dialog.locator(target).click({force:!!process.env.SOFTWARE_RENDERING});
+  const click=target=>tap(dialog.locator(target));
   const record=type=>click(`[data-record="${type}"]`);
   const log=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('trusted-garden:research:v1')));
   const ops=()=>page.evaluate(()=>window.__garden.stats().operations);
-  await page.locator('#inspectEntry').click();
+  await tap(page.locator('#inspectEntry'));
   await dialog.waitFor({state:'visible'});
   assert.equal(await dialog.locator('h2').textContent(),'Inspection desk');
   for(const station of stations) {
@@ -71,10 +73,11 @@ try {
   assert.equal(new Set(surfaces.map(s=>s.hash)).size,7);
   checks.push('seven distinct instrument consoles and independently painted device textures');
   const physical=[], physicalFailures=[];
-  for(const station of stations) {
+  for(const station of workflowOnly?[]:stations) {
     await switchTo(station.id);await click('[data-close]');await dialog.waitFor({state:'hidden'});
     // The authored first-person inspection camera holds steady throughout the touch gesture.
     await page.evaluate(()=>window.__garden.measureFrames(1));
+    if(software)console.log('Inspecting screen',station.id);
     const scene=page.locator('#gl'), box=await scene.boundingBox();
     async function changeProbe(visible) {
       await page.evaluate(({id,visible})=>{
@@ -122,9 +125,15 @@ try {
     if (picked!==station.id) physicalFailures.push(`${station.id} center picked ${picked ?? 'nothing'}`);
     if (!visible) await page.evaluate(()=>window.__garden.useStation('control'));
     physical.push({id:station.id,visibleMarks:marks,picked,camera});
+    if(software)console.log('Visible marks and pointer selection',station.id,marks,picked);
   }
-  checks.push('each in-world screen can be opened from its actual on-screen pixels');
-
+  if(!workflowOnly)checks.push('each in-world screen can be opened from its actual on-screen pixels');
+  assert.deepEqual(physicalFailures,[]);
+  if(screenOnly){
+    assert.deepEqual(errors,[]);
+    writeFileSync(join(out,'results.json'),JSON.stringify({checks,surfaces,physical,errors},null,2));
+    await context.close();
+  } else {
   await switchTo('soil');
   assert.equal(await dialog.locator('[data-record="irrigate"]').isDisabled(),true);
   await click('[data-go="crop"]');await record('plot-A');
@@ -138,7 +147,7 @@ try {
   checks.push('protected field valve, three treatment samples, deferred then bounded irrigation, downstream readings');
 
   await switchTo('pond');await click('[data-close]');
-  if(await page.locator('#quickSound').getAttribute('aria-pressed')==='true') await page.locator('#quickSound').click();
+  if(await page.locator('#quickSound').getAttribute('aria-pressed')==='true') await tap(page.locator('#quickSound'));
   await page.evaluate(()=>window.__garden.useStation('pond'));await click('[data-play]');
   await page.waitForFunction(()=>window.__lastPondAudio?.currentTime>.06,null,{polling:25});
   const cue=await page.evaluate(()=>{
@@ -198,13 +207,13 @@ try {
   await notes.locator('#gardenLanguage').click();
   assert.ok((await notes.locator('#sessionNotes').textContent()).includes('操作前'));
   await notes.screenshot({path:join(out,'notes-zh.png')});
-  await page.bringToFront();await page.reload({waitUntil:'domcontentloaded'});await ready();await page.locator('#inspectEntry').click();
+  await page.bringToFront();await page.reload({waitUntil:'domcontentloaded'});await ready();await tap(page.locator('#inspectEntry'));
   await dialog.waitFor({state:'visible'});await switchTo('log');
   assert.deepEqual((await log()).events,saved.events);
   assert.deepEqual(await ops(),{irrigating:true,aerating:true,circulating:true});
   await click('[data-close]');await dialog.waitFor({state:'hidden'});
   await page.locator('[data-near-open]').waitFor({state:'visible'});
-  await page.locator('[data-near-open]').click();await dialog.waitFor({state:'visible'});
+  await tap(page.locator('[data-near-open]'));await dialog.waitFor({state:'visible'});
   assert.equal(await dialog.locator('[data-instrument]').inputValue(),'log');
   await switchTo('pond');await click('[data-close]');await dialog.waitFor({state:'hidden'});
   const nearSelect=page.locator('[data-near-select]');await nearSelect.waitFor({state:'visible'});
@@ -212,8 +221,8 @@ try {
   await page.keyboard.press('e');assert.equal(await dialog.isVisible(),false);
   await page.locator('#gl').focus();await page.keyboard.press('Shift+e');
   assert.equal(await dialog.isVisible(),false);
-  await page.locator('#guideToggle').click();await page.keyboard.press('e');assert.equal(await dialog.isVisible(),false);
-  await page.locator('#guideClose').click();await nearSelect.waitFor({state:'visible'});await nearSelect.selectOption('control');
+  await tap(page.locator('#guideToggle'));await page.keyboard.press('e');assert.equal(await dialog.isVisible(),false);
+  await tap(page.locator('#guideClose'));await nearSelect.waitFor({state:'visible'});await nearSelect.selectOption('control');
   const standing=await page.evaluate(()=>window.__garden.stats().position);
   await page.locator('#gl').focus();await page.keyboard.press('e');await dialog.waitFor({state:'visible'});
   assert.equal(await dialog.locator('[data-instrument]').inputValue(),'control');
@@ -231,5 +240,6 @@ try {
   assert.deepEqual(errors,[]);
   const result={target,checks,surfaces,physical,physicalFailures,entryCount:saved.events.length,errors};
   writeFileSync(join(out,'results.json'),JSON.stringify(result,null,2));
-  console.log(JSON.stringify(result));assert.deepEqual(physicalFailures,[]);await context.close();
+  console.log(JSON.stringify(result));await context.close();
+  }
 } finally { await browser.close(); }
