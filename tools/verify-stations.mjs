@@ -10,9 +10,9 @@ const out = process.env.EVIDENCE_DIR || 'evidence/stations';
 mkdirSync(out, { recursive:true });
 const browser = await chromium.launch(launchOptions);
 try {
-  const context = await browser.newContext({viewport:{width:1152,height:790},reducedMotion:'reduce'});
+  const context = await browser.newContext({viewport:{width:1152,height:790}, deviceScaleFactor:process.env.SOFTWARE_RENDERING ? .75 : 1, reducedMotion:'reduce'});
   const page = await context.newPage(), errors=[], checks=[];
-  page.setDefaultTimeout(16000);
+  page.setDefaultTimeout(process.env.SOFTWARE_RENDERING?90000:16000);
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(names => {
     // Observe the actual CanvasTexture sources painted by the running 3D scene.
@@ -105,7 +105,7 @@ try {
     if (marks<4) physicalFailures.push(`${station.id} has only ${marks}/5 visible instrument marks`);
     const camera=await page.evaluate(()=>window.__garden.stats().camera);
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
-    const visible=await dialog.waitFor({state:'visible',timeout:2500}).then(()=>true,()=>false);
+    const visible=await dialog.waitFor({state:'visible',timeout:process.env.SOFTWARE_RENDERING?45000:2500}).then(()=>true,()=>false);
     const picked=visible ? await dialog.locator('[data-instrument]').inputValue() : null;
     if (picked!==station.id) physicalFailures.push(`${station.id} center picked ${picked ?? 'nothing'}`);
     if (!visible) await page.evaluate(()=>window.__garden.useStation('control'));
