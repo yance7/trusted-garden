@@ -13,11 +13,19 @@ export function percentile95(samples: number[]) {
 export class AdaptiveScale {
   scale: number; private samples: number[] = []; private windowStart = -1; private over = 0; private under = 0; private readyAt = -1;
   private options: AdaptiveOptions;
+  private slowFrames = 0;
   constructor(options: Partial<AdaptiveOptions> = {}) { this.options = { ...defaults, ...options }; this.scale = this.options.maxScale; }
-  reset(scale = this.options.maxScale) { this.scale = scale; this.samples.length = 0; this.windowStart = -1; this.over = 0; this.under = 0; this.readyAt = -1; }
+  reset(scale = this.options.maxScale) { this.scale = scale; this.samples.length = 0; this.windowStart = -1; this.over = 0; this.under = 0; this.readyAt = -1; this.slowFrames = 0; }
   record(frameMs: number, now: number) {
     const o = this.options;
-    if (!(frameMs > 0) || frameMs > 250) return false;
+    if (!(frameMs > 0) || !Number.isFinite(frameMs)) return false;
+    if (frameMs > 250) {
+      // A suspended tab produces an isolated long interval. Repeated visible stalls still need relief.
+      if (++this.slowFrames < 3 || this.scale <= this.options.minScale) return false;
+      this.reset(this.options.minScale);
+      return true;
+    }
+    this.slowFrames = 0;
     if (this.readyAt < 0) this.readyAt = now + o.warmupMs;
     if (now < this.readyAt) return false;
     this.samples.push(frameMs);

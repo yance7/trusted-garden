@@ -6,12 +6,16 @@ const target = process.argv[2] || 'http://127.0.0.1:4173/';
 const out = process.env.EVIDENCE_DIR || 'evidence'; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch(launchOptions);
 try {
-  const viewport = process.env.SOFTWARE_RENDERING ? {width:960,height:540} : {width:1440,height:900};
-  const context = await browser.newContext({ viewport, acceptDownloads: true });
+  const software = !!process.env.SOFTWARE_RENDERING;
+  const viewport = software ? {width:960,height:540} : {width:1440,height:900};
+  const context = await browser.newContext({ viewport, deviceScaleFactor:software ? .75 : 1, reducedMotion:software ? 'reduce' : 'no-preference', acceptDownloads:true });
+  if(software)context.setDefaultTimeout(90000);
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(target.startsWith('http') ? target : pathToFileURL(target).href, { timeout: 120000, waitUntil: 'load' });
+  const address=new URL(target.startsWith('http') ? target : pathToFileURL(target).href);
+  if(software){address.searchParams.set('quality','performance');address.searchParams.set('textureBudgetMB','8');}
+  await page.goto(address.href, { timeout: 180000, waitUntil: 'load' });
   await page.waitForFunction(() => window.__garden?.ready, null, { timeout: 120000 });
   await page.click('#enterBtn');
   await page.click('#guideToggle');
@@ -63,7 +67,7 @@ try {
   const stats = await page.evaluate(() => window.__garden.stats());
   assert.ok(stats.triangles > 0); assert.ok(stats.meshes > 0); assert.deepEqual(errors, []);
   const failPage=await context.newPage();await failPage.route('**/assets/manifest.json',route=>route.fulfill({status:503,body:'unavailable'}));
-  await failPage.goto(target);await failPage.waitForSelector('#hdRetry');assert.match(await failPage.locator('#hdLoadError').innerText(),/503/);await failPage.unroute('**/assets/manifest.json');await failPage.click('#hdRetry');await failPage.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await failPage.close();steps.push('asset failure and retry');
+  await failPage.goto(address.href);await failPage.waitForSelector('#hdRetry');assert.match(await failPage.locator('#hdLoadError').innerText(),/503/);await failPage.unroute('**/assets/manifest.json');await failPage.click('#hdRetry');await failPage.waitForFunction(()=>window.__garden?.ready,null,{timeout:120000});await failPage.close();steps.push('asset failure and retry');
   writeFileSync(`${out}/browser.json`, JSON.stringify({ target, steps, stats, errors }, null, 2));
   console.log(JSON.stringify({ steps, stats, errors }));
   await context.close();

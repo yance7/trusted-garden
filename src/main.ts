@@ -154,6 +154,7 @@ async function boot(){
     setTime:value=>{state.time=T.MathUtils.clamp(value,0,1);},photograph,useStation:id=>{const station=stationById(id);if(station)stationConsole.open(station.id);},
     sample:()=>controls.perform('sample'),measureFrames:count=>new Promise(resolve=>samplers.push({remaining:Math.min(3600,Math.max(1,count|0)),frames:[],resolve}))};
   byId<HTMLButtonElement>('enterBtn').disabled=byId<HTMLButtonElement>('inspectEntry').disabled=false;loading.style.display='none';
+  document.addEventListener('visibilitychange',()=>{previous=lastRender=performance.now();});
   renderer.setAnimationLoop(now=>{
     const dt=Math.min(.05,Math.max(.001,(now-previous)/1000));previous=now;
     const localView=ui.currentLocation();

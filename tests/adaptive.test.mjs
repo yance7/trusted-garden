@@ -43,6 +43,16 @@ test('mid-range frame times hold the current scale and outliers are ignored', ()
   assert.equal(a.record(400, 20000), false, 'tab-switch outliers are ignored');
 });
 
+test('repeated severe stalls lower Auto while isolated background intervals do not', () => {
+  const auto = new AdaptiveScale();
+  auto.record(800, 800);
+  auto.record(16, 816);
+  assert.equal(auto.record(700, 1516), false);
+  assert.equal(auto.record(850, 2366), false);
+  assert.equal(auto.record(620, 2986), true);
+  assert.equal(auto.scale, .6);
+});
+
 test('pond and aquaponics ripple with independent phase and drift', () => {
   const pond = rippleFor('pond'), aqua = rippleFor('aqua');
   assert.notDeepEqual(pond.phase, aqua.phase);
