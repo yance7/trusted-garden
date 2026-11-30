@@ -206,8 +206,8 @@ try {
   assert.ok(changed.some(line=>line.includes('Before Second review → After Filed')));
   await notes.locator('#gardenLanguage').click();
   assert.ok((await notes.locator('#sessionNotes').textContent()).includes('操作前'));
-  await notes.screenshot({path:join(out,'notes-zh.png')});
-  await page.bringToFront();await page.reload({waitUntil:'domcontentloaded'});await ready();await tap(page.locator('#inspectEntry'));
+  if(!software)await notes.screenshot({path:join(out,'notes-zh.png')});
+  await page.bringToFront();await page.reload({waitUntil:'domcontentloaded',timeout:180000});await ready();await tap(page.locator('#inspectEntry'));
   await dialog.waitFor({state:'visible'});await switchTo('log');
   assert.deepEqual((await log()).events,saved.events);
   assert.deepEqual(await ops(),{irrigating:true,aerating:true,circulating:true});
