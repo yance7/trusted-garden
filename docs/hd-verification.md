@@ -6,8 +6,8 @@
 
 | 检查 | 实测 |
 |---|---|
-| 1080p 固定路线 | 4,140 帧，三轮合并 p95 **16.8 ms**，平均 10.46 ms。三轮各自的 p95 分别为 16.8、16.8、16.7 ms。结束时实际画布为 1920 × 1080。 |
-| 首次可进入漫游 | 全新浏览上下文中初始响应体共 19,214,687 字节（18.33 MiB），包含 HTML 与进入前已完成的资源。完整 4K 细节升级在进入后后台执行。 |
+| 1080p 固定路线 | 4,140 帧，三轮合并 p95 **16.7 ms**，平均 9.47 ms。三轮各自的 p95 分别为 16.7、16.5、16.7 ms。结束时 Auto 的内部分辨率为 1824 × 1026（95%）。 |
+| 首次可进入漫游 | 全新浏览上下文中初始响应体共 19,216,362 字节（18.33 MiB），包含 HTML 与进入前已完成的资源。完整 4K 细节升级在进入后后台执行。 |
 | 触屏视口 | 同一桌面 GPU，390 × 844、DPR 2，900 帧的 p95 为 8.5 ms。另用 Chrome 触屏协议操作摇杆、停步、开合手册和取样。实际手机硬件帧率仍需真机测量。 |
 | 构建和行为 | TypeScript 和生产构建通过，48 项单元测试通过。真实浏览器还覆盖画质、七种天气、移动触控、减少动态效果、重试、显存预算、页面跳转与中英切换。 |
 | 连续步行 | 使用实际场地碰撞体，仅在起点放置角色一次，连续走过 124.9 米。途经入口、B 区、鱼池栈道、控制室东门，最后进入温室。 |
@@ -26,7 +26,9 @@ node tools/verify-soundscape.mjs http://127.0.0.1:4173/
 node tools/verify-mobile.mjs http://127.0.0.1:4173/
 ```
 
-`evidence/exploration/performance.json` 保留实际请求、三轮采样、画布和 GPU 信息。`evidence/exploration/` 与 `evidence/exploration-before/` 保存新版与升级前的原始截图。音频与听点记录位于 `evidence/exploration-audio/`。这些本地验收文件通过上述工具生成。仓库包含网站运行所需的全部发布素材。
+仓库保留最终构建的逐项请求、三轮采样、画布尺寸与 GPU 信息。可以对照同一机位升级前后的作物、池岸与控制台，也可以下载游戏导出的原尺寸照片和浏览器混音。[基准数据](verification/performance.json) · [同机位对照](verification/before-after.jpg) · [控制室 4K PNG](verification/control-room-4k.png) · [路线立体声 WAV](verification/field-soundscape.wav)
+
+本地完整截图位于 `evidence/exploration/` 与 `evidence/exploration-before/`，音频与听点记录位于 `evidence/exploration-audio/`。可用上述脚本重新采集。
 
 ## 2026-10-29 高清基线
 

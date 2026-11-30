@@ -6,6 +6,8 @@
 
 ![池边栈道望向鱼菜共生温室，取自实际三维场景](public/field-guide/pond.webp)
 
+[同机位升级前后对照](docs/verification/before-after.jpg) · [暮色控制室 4K 原图](docs/verification/control-room-4k.png) · [农场路线立体声录音](docs/verification/field-soundscape.wav)
+
 ## 本地运行
 
 使用 Node.js 22 或更新版本。在仓库根目录运行以下命令，然后打开终端给出的地址。

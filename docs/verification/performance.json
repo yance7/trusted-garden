@@ -1,0 +1,405 @@
+{
+  "recordedAt": "2026-11-30T12:13:28.063Z",
+  "initialBytes": 19216362,
+  "entry": [
+    {
+      "file": "/",
+      "bytes": 14419
+    },
+    {
+      "file": "/assets/farm-DyXh6foD.js",
+      "bytes": 963194
+    },
+    {
+      "file": "/assets/navigation-_HrwvWJj.js",
+      "bytes": 5888
+    },
+    {
+      "file": "/assets/field-copy-CfdCexb2.js",
+      "bytes": 51744
+    },
+    {
+      "file": "/assets/navigation-Dn6JQGDy.css",
+      "bytes": 2755
+    },
+    {
+      "file": "/assets/farm-BXbpsMNG.css",
+      "bytes": 21880
+    },
+    {
+      "file": "/assets/manifest.json",
+      "bytes": 46112
+    },
+    {
+      "file": "/assets/delivery.json",
+      "bytes": 7805
+    },
+    {
+      "file": "/assets/inventory.json",
+      "bytes": 1271666
+    },
+    {
+      "file": "/field-guide/sky-sunrise.webp",
+      "bytes": 280838
+    },
+    {
+      "file": "/favicon.svg",
+      "bytes": 248
+    },
+    {
+      "file": "/assets/previews/concrete-color.webp",
+      "bytes": 109160
+    },
+    {
+      "file": "/assets/previews/concrete-normal.webp",
+      "bytes": 164556
+    },
+    {
+      "file": "/assets/previews/concrete-orm.webp",
+      "bytes": 30578
+    },
+    {
+      "file": "/assets/previews/wood-color.webp",
+      "bytes": 92774
+    },
+    {
+      "file": "/assets/previews/wood-normal.webp",
+      "bytes": 9542
+    },
+    {
+      "file": "/assets/previews/wood-orm.webp",
+      "bytes": 28174
+    },
+    {
+      "file": "/assets/previews/soil-color.webp",
+      "bytes": 97678
+    },
+    {
+      "file": "/assets/previews/soil-normal.webp",
+      "bytes": 150584
+    },
+    {
+      "file": "/assets/previews/soil-orm.webp",
+      "bytes": 83812
+    },
+    {
+      "file": "/assets/previews/bark-color.webp",
+      "bytes": 126164
+    },
+    {
+      "file": "/assets/previews/bark-normal.webp",
+      "bytes": 137988
+    },
+    {
+      "file": "/assets/previews/bark-orm.webp",
+      "bytes": 63244
+    },
+    {
+      "file": "/assets/previews/leaf-color.webp",
+      "bytes": 22788
+    },
+    {
+      "file": "/assets/previews/leaf-normal.webp",
+      "bytes": 30020
+    },
+    {
+      "file": "/assets/previews/leaf-orm.webp",
+      "bytes": 55376
+    },
+    {
+      "file": "/assets/previews/metal-color.webp",
+      "bytes": 3490
+    },
+    {
+      "file": "/assets/previews/metal-normal.webp",
+      "bytes": 548
+    },
+    {
+      "file": "/assets/previews/metal-orm.webp",
+      "bytes": 1696
+    },
+    {
+      "file": "/assets/previews/grass-color.webp",
+      "bytes": 34736
+    },
+    {
+      "file": "/assets/previews/grass-normal.webp",
+      "bytes": 43280
+    },
+    {
+      "file": "/assets/previews/grass-orm.webp",
+      "bytes": 64308
+    },
+    {
+      "file": "/assets/previews/turf-color.webp",
+      "bytes": 41662
+    },
+    {
+      "file": "/assets/previews/turf-normal.webp",
+      "bytes": 61604
+    },
+    {
+      "file": "/assets/previews/turf-orm.webp",
+      "bytes": 60004
+    },
+    {
+      "file": "/assets/previews/stalk-color.webp",
+      "bytes": 12908
+    },
+    {
+      "file": "/assets/previews/stalk-normal.webp",
+      "bytes": 13246
+    },
+    {
+      "file": "/assets/previews/stalk-orm.webp",
+      "bytes": 54878
+    },
+    {
+      "file": "/assets/previews/water-normal.webp",
+      "bytes": 76558
+    },
+    {
+      "file": "/assets/trusted-garden-v0.8-hd.glb",
+      "bytes": 10919276
+    },
+    {
+      "file": "/assets/researcher-v0.8-hd.glb",
+      "bytes": 1912092
+    },
+    {
+      "file": "/assets/rapier.es-D5f6Nd8z.js",
+      "bytes": 2047089
+    }
+  ],
+  "runs": [
+    {
+      "frames": 1380,
+      "p50": 8.39999999999418,
+      "p95": 16.700000000000728,
+      "mean": 10.169057971014492
+    },
+    {
+      "frames": 1380,
+      "p50": 8.30000000000291,
+      "p95": 16.5,
+      "mean": 8.804710144927526
+    },
+    {
+      "frames": 1380,
+      "p50": 8.30000000000291,
+      "p95": 16.69999999999709,
+      "mean": 9.450797101449284
+    }
+  ],
+  "frames": 4140,
+  "p50": 8.30000000000291,
+  "p95": 16.700000000000728,
+  "mean": 9.474855072463766,
+  "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B390 GPU (0x0000B080) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": [
+    1824,
+    1026
+  ],
+  "autoScale": 0.9500000000000001,
+  "errors": [],
+  "mobileEmulation": {
+    "initialBytes": 19312858,
+    "entry": [
+      {
+        "file": "/",
+        "bytes": 14419
+      },
+      {
+        "file": "/assets/farm-DyXh6foD.js",
+        "bytes": 963194
+      },
+      {
+        "file": "/assets/navigation-_HrwvWJj.js",
+        "bytes": 5888
+      },
+      {
+        "file": "/assets/navigation-Dn6JQGDy.css",
+        "bytes": 2755
+      },
+      {
+        "file": "/assets/field-copy-CfdCexb2.js",
+        "bytes": 51744
+      },
+      {
+        "file": "/assets/farm-BXbpsMNG.css",
+        "bytes": 21880
+      },
+      {
+        "file": "/assets/manifest.json",
+        "bytes": 46112
+      },
+      {
+        "file": "/assets/delivery.json",
+        "bytes": 7805
+      },
+      {
+        "file": "/assets/inventory.json",
+        "bytes": 1271666
+      },
+      {
+        "file": "/field-guide/sky-sunrise.webp",
+        "bytes": 280838
+      },
+      {
+        "file": "/assets/previews/concrete-color.webp",
+        "bytes": 109160
+      },
+      {
+        "file": "/assets/previews/concrete-normal.webp",
+        "bytes": 164556
+      },
+      {
+        "file": "/assets/previews/concrete-orm.webp",
+        "bytes": 30578
+      },
+      {
+        "file": "/assets/previews/wood-color.webp",
+        "bytes": 92774
+      },
+      {
+        "file": "/assets/previews/wood-normal.webp",
+        "bytes": 9542
+      },
+      {
+        "file": "/assets/previews/soil-normal.webp",
+        "bytes": 150584
+      },
+      {
+        "file": "/assets/previews/soil-color.webp",
+        "bytes": 97678
+      },
+      {
+        "file": "/assets/previews/wood-orm.webp",
+        "bytes": 28174
+      },
+      {
+        "file": "/assets/previews/soil-orm.webp",
+        "bytes": 83812
+      },
+      {
+        "file": "/assets/previews/bark-color.webp",
+        "bytes": 126164
+      },
+      {
+        "file": "/assets/previews/bark-normal.webp",
+        "bytes": 137988
+      },
+      {
+        "file": "/assets/previews/bark-orm.webp",
+        "bytes": 63244
+      },
+      {
+        "file": "/assets/previews/leaf-color.webp",
+        "bytes": 22788
+      },
+      {
+        "file": "/assets/previews/leaf-normal.webp",
+        "bytes": 30020
+      },
+      {
+        "file": "/assets/previews/leaf-orm.webp",
+        "bytes": 55376
+      },
+      {
+        "file": "/assets/previews/metal-color.webp",
+        "bytes": 3490
+      },
+      {
+        "file": "/assets/previews/metal-normal.webp",
+        "bytes": 548
+      },
+      {
+        "file": "/assets/previews/metal-orm.webp",
+        "bytes": 1696
+      },
+      {
+        "file": "/assets/previews/grass-color.webp",
+        "bytes": 34736
+      },
+      {
+        "file": "/assets/previews/grass-normal.webp",
+        "bytes": 43280
+      },
+      {
+        "file": "/assets/previews/grass-orm.webp",
+        "bytes": 64308
+      },
+      {
+        "file": "/assets/previews/turf-color.webp",
+        "bytes": 41662
+      },
+      {
+        "file": "/assets/previews/turf-normal.webp",
+        "bytes": 61604
+      },
+      {
+        "file": "/assets/previews/turf-orm.webp",
+        "bytes": 60004
+      },
+      {
+        "file": "/assets/previews/stalk-color.webp",
+        "bytes": 12908
+      },
+      {
+        "file": "/assets/previews/stalk-normal.webp",
+        "bytes": 13246
+      },
+      {
+        "file": "/assets/previews/stalk-orm.webp",
+        "bytes": 54878
+      },
+      {
+        "file": "/assets/previews/water-normal.webp",
+        "bytes": 76558
+      },
+      {
+        "file": "/assets/trusted-garden-v0.8-hd.glb",
+        "bytes": 10919276
+      },
+      {
+        "file": "/favicon.svg",
+        "bytes": 248
+      },
+      {
+        "file": "/assets/researcher-v0.8-hd.glb",
+        "bytes": 1912092
+      },
+      {
+        "file": "/assets/rapier.es-D5f6Nd8z.js",
+        "bytes": 2047089
+      },
+      {
+        "file": "/research/high-eye.webp",
+        "bytes": 50084
+      },
+      {
+        "file": "/research/high-gradcam.webp",
+        "bytes": 46412
+      }
+    ],
+    "runs": [
+      {
+        "frames": 900,
+        "p50": 8.299999999999272,
+        "p95": 8.5,
+        "mean": 8.333111111111114
+      }
+    ],
+    "frames": 900,
+    "p50": 8.299999999999272,
+    "p95": 8.5,
+    "mean": 8.333111111111114,
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B390 GPU (0x0000B080) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "canvas": [
+      780,
+      1688
+    ],
+    "autoScale": 1,
+    "errors": []
+  }
+}
