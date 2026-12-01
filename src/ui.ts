@@ -104,7 +104,11 @@ export class UI {
   setGuide(open:boolean){
     this.guideOpen=open;byId('fieldGuide').hidden=!open;document.body.classList.toggle('guide-open',open);
     byId('guideToggle').setAttribute('aria-expanded',String(open));this.controls.clearInput();
-    if(open){if(document.pointerLockElement)document.exitPointerLock();byId('guideClose').focus();}
+    if(open){
+      if(document.pointerLockElement)document.exitPointerLock();
+      this.refreshHud(this.controls.camera);
+      byId('guideClose').focus();
+    }
     else if(this.entered)byId('gl').focus();
     this.sync(false);
   }
@@ -141,6 +145,7 @@ export class UI {
   private translate(){
     for(const station of stations)document.querySelector<HTMLElement>(`[data-device="${station.id}"]`)!.textContent=station.title[getLocale()];
     this.refreshStory();this.renderReference();this.weather(this.state.weather);this.setDay();this.lastAutoLabel='';
+    this.refreshHud(this.controls.camera);
   }
   toast(message:string){const el=byId('hd-toast');el.textContent=message;el.classList.add('visible');clearTimeout(this.captionTimer);this.captionTimer=window.setTimeout(()=>el.classList.remove('visible'),2600);}
   action(name:string){
@@ -214,9 +219,7 @@ export class UI {
     if(z< -8)return 'control';
     return 'entrance';
   }
-  update(dt:number,camera:T.Camera){
-    if(this.state.tour&&!this.reducedMotion.matches){const clock=advanceTour(this.tourTime,dt);this.tourTime=clock.time;for(let i=0;i<clock.steps;i++)this.next(1);}
-    this.elapsed+=dt;if(this.elapsed<.12)return;this.elapsed=0;
+  private refreshHud(camera:T.Camera){
     const s=this.state;
     const clock=`${String(Math.floor(6+s.time*14)).padStart(2,'0')}:${String(Math.floor((s.time*14%1)*60)).padStart(2,'0')}`;
     byId('hudClock').textContent=clock+' · '+fieldText(content.weather[s.weather as keyof typeof content.weather].name);
@@ -226,6 +229,10 @@ export class UI {
       this.drawMap(camera);byId('hdClock').textContent=clock;byId<HTMLInputElement>('v7Tod').value=String(Math.round(s.time*100));
       const auto=t('Auto','自动')+' · '+Math.round(this.scale()*100)+'%';if(auto!==this.lastAutoLabel){byId('quality-auto').textContent=auto;this.lastAutoLabel=auto;}
     }
-    updateFlow(s.mode,camera);
+  }
+  update(dt:number,camera:T.Camera){
+    if(this.state.tour&&!this.reducedMotion.matches){const clock=advanceTour(this.tourTime,dt);this.tourTime=clock.time;for(let i=0;i<clock.steps;i++)this.next(1);}
+    this.elapsed+=dt;if(this.elapsed<.12)return;this.elapsed=0;
+    this.refreshHud(camera);updateFlow(this.state.mode,camera);
   }
 }

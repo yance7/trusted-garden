@@ -102,6 +102,24 @@ try {
   await page.waitForFunction(([x,,z])=>{const p=window.__garden.stats().camera;return Math.hypot(p[0]-x,p[2]-z)>.20;},released);
   await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   steps.push('Two touches steer and turn independently; releasing the walking stick leaves the look finger active.');
+
+  await page.evaluate(()=>window.__garden.useStation('control'));
+  await page.locator('#stationConsole [data-close]').tap();
+  await page.locator('#stationNearby select').waitFor();
+  for (const [width,height] of [[320,568],[390,844],[667,375],[844,390]]) {
+    await page.setViewportSize({width,height});
+    const obstructed=await page.evaluate(()=>{
+      const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+      const separate=(a,b)=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+      const pairs=[['#hdJoystick','#stationNearby'],['#stationNearby','.hud-actions'],['#whereAmI','.hud-actions'],['#hudClock','.hud-actions']];
+      return pairs.filter(([a,b])=>!separate(bounds(a),bounds(b)));
+    });
+    assert.deepEqual(obstructed,[],`HUD controls must have separate touch targets at ${width} × ${height}`);
+  }
+  await perspective.tap();
+  await page.locator('#stationNearby [data-near-open]').tap();
+  assert.equal(await page.locator('#stationConsole').isVisible(),true);
+  steps.push('Nearby instruments, the joystick, the location and the camera controls stay clear in portrait and landscape.');
   assert.deepEqual(errors, []);
   writeFileSync(join(out, 'mobile.json'), JSON.stringify({ target: target.href, entrance, settled, guide, steps, errors }, null, 2));
   console.log(JSON.stringify({ entrance, settled, steps, errors }));

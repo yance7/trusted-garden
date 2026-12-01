@@ -24,7 +24,8 @@ export function mountStationConsole(options: ConsoleOptions = {}) {
   status.setAttribute('role','status');
   dialog.innerHTML = '<header class="sc-head"><div><small id="sc-location"></small><h2 id="sc-title" tabindex="-1"></h2></div><div class="sc-header-actions"><button type="button" data-language></button><button type="button" data-close></button></div></header><nav class="sc-toolbar"><label><span></span><select data-instrument></select></label><span class="sc-origin"></span></nav><div class="sc-scroll"><div class="sc-body"></div></div>';
   dialog.append(status);
-  document.body.append(dialog, near);
+  document.body.append(dialog);
+  document.getElementById('hudPrompts')!.append(near);
   const body = dialog.querySelector<HTMLDivElement>('.sc-body')!;
   const scroll = dialog.querySelector<HTMLDivElement>('.sc-scroll')!;
   const selector = dialog.querySelector<HTMLSelectElement>('[data-instrument]')!;

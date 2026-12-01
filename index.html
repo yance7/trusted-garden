@@ -22,8 +22,18 @@
     <div class="arrival-caption"><span data-zh="养殖池栈道">Pond boardwalk</span><span aria-hidden="true"> / </span><span data-zh="1,180 平方米试验场">1,180 m² research site</span></div>
   </section>
   <div class="loading" id="loading" role="status"><div><strong data-zh="正在准备农场">Preparing the farm</strong><small id="hdLoadMessage"></small><progress id="hdProgress" max="1" value="0"></progress></div></div>
-  <div id="walkHud" class="walk-hud"><div class="where-tag"><span class="compass-line" aria-hidden="true"></span><div><small id="hudClock"></small><strong id="whereAmI"></strong></div></div><div class="hud-actions"><button type="button" id="quickPerson" aria-keyshortcuts="V"><span class="camera-reticle" aria-hidden="true"></span><span id="cameraCaption">Orbit</span><kbd aria-hidden="true">V</kbd></button><button type="button" id="quickSound" aria-pressed="true" data-zh="声音">Sound</button><button type="button" id="guideToggle" aria-controls="fieldGuide" aria-expanded="false" data-zh="田野手册">Field guide</button></div></div>
-  <div class="sound-caption" id="soundCaption" aria-live="polite"></div>
+  <div id="walkHud" class="walk-hud">
+    <div class="where-tag"><small id="hudClock"></small><strong id="whereAmI"></strong></div>
+    <div id="hudPrompts" class="hud-prompts">
+      <div id="hd-toast" role="status"></div>
+      <div class="sound-caption" id="soundCaption" aria-live="polite"></div>
+    </div>
+    <div class="hud-actions">
+      <button type="button" id="quickPerson" aria-keyshortcuts="V"><span class="camera-reticle" aria-hidden="true"></span><span id="cameraCaption">Orbit</span><kbd aria-hidden="true">V</kbd></button>
+      <button type="button" id="quickSound" aria-pressed="true" data-zh="声音">Sound</button>
+      <button type="button" id="guideToggle" aria-controls="fieldGuide" aria-expanded="false" data-zh="田野手册">Field guide</button>
+    </div>
+  </div>
   <aside id="fieldGuide" class="field-guide" hidden aria-labelledby="guideTitle">
     <header class="guide-head"><div><small data-zh="一号试验农场">Research station 001</small><h2 id="guideTitle" data-zh="田野手册">Field guide</h2></div><button type="button" id="guideClose" data-zh="关闭">Close</button></header>
     <nav class="guide-index" aria-label="Field guide" data-aria-zh="田野手册"><a href="#guide-map" data-zh="地图">Map</a><a href="#guide-research" data-zh="巡检">Inspection</a><a href="#guide-weather" data-zh="环境">Conditions</a><a href="#guide-tools" data-zh="设置">Settings</a></nav>
@@ -66,6 +76,5 @@
   </aside>
   <div id="hdJoystick" class="hd-joystick" aria-hidden="true"><div class="hd-joystick-knob"></div></div>
   <button type="button" id="v7ExitPhoto" data-zh="退出摄影 · H">Exit photo · H</button>
-  <div id="hd-toast" role="status"></div>
   <dialog id="hdHelp"><h2 data-zh="探索 Trusted Garden">Explore Trusted Garden</h2><p data-zh="用 WASD 或虚拟摇杆移动，拖动转头，按住 Shift 奔跑，V 切换视角。">Walk with WASD or the touch stick. Drag to look, hold Shift to run and press V to change perspective.</p><p data-zh="鸟瞰时拖动旋转、滚轮缩放，按 WASD 即可接手研究员。1–8 切换视点，G 切换鸟瞰，H 摄影，P 保存照片。">In orbit, drag to rotate or scroll to zoom. Use WASD to take control of the researcher, 1–8 for viewpoints, G to toggle orbit, H for photo mode or P to save a picture.</p><p data-zh="在田野手册中切换天气、打开科研终端或继续巡检。">Use the field guide to change weather, open a research station or resume your inspection.</p><button type="button" id="v7HelpClose" data-zh="关闭">Close</button></dialog>
 </main></body></html>
